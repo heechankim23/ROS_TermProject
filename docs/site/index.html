@@ -745,7 +745,7 @@ xdg-open results/ops_replay.html</code></pre>
 <!-- ===================================================== How-to -->
 <article class="page" data-id="howto-scenario" data-group="How-to" data-title="시나리오 만들기·고치기">
 <h1>시나리오 만들기·고치기</h1>
-<p class="lead">경북대 시나리오 YAML 은 생성 스크립트가 만듭니다. YAML 을 직접 고치지 말고 스크립트를 고칩니다.</p>
+<p class="lead">원하는 시나리오의 YAML파일이 생성되었는지 확인합니다. 실제로 원하는 시나리오대로 로봇이 움직이는지 기록되어있으므로 판단과정을 실제 판단에 사용된 데이터까지 함께 확인할 수 있습니다.</p>
 
 <h2 id="build">다시 만들기</h2>
 <pre><code>python3 src/kickboard_sim/scripts/build_knu_scenarios.py     <span class="c"># 시나리오 (좌표·접근·조건 검사)</span>
@@ -776,13 +776,47 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 
 <h3 id="fields">킥보드 필드</h3>
 <table><thead><tr><th>필드</th><th>뜻</th></tr></thead><tbody>
-<tr><td><code>x</code> <code>y</code> <code>yaw_deg</code> <code>tilt_deg</code> <code>battery_pct</code></td><td>위치·자세·배터리 (tilt &gt; 45° = 넘어짐)</td></tr>
-<tr><td><code>model</code></td><td><code>false</code> 면 요청만 오고 실물 없음 (확인 실패 검증)</td></tr>
+<tr><td><code>x</code> <code>y</code> <code>tilt_deg</code> <code>battery_pct</code></td><td>위치·기울기·배터리 (tilt &gt; 45° = 넘어짐)</td></tr>
+<tr><td><code>yaw_deg</code></td><td>map 프레임에서 킥보드가 향하는 방향(도). 0° = +x(동쪽), 90° = +y(북쪽), 반시계가 +. 생성 스크립트(<code>build_knu_scenarios.py</code>)가 −180~180 으로 맞추고, <code>scooter_fleet_sim</code> 이 라디안으로 바꿔 씁니다. 슬롯 킥보드는 슬롯 방향을 받습니다.</td></tr>
+<tr><td><code>model</code></td><td><code>false</code> 면 요청만 오고 실물 없음 (확인 실패 검증). <code>scooter_fleet_sim</code> 은 Gazebo 모델 없이 요청만 보내고, <code>analyze</code> 는 실제 요청 수에서 뺍니다. 현재 k00~k32 YAML 에는 <code>model: false</code> 가 없습니다. 실행 기록은 표 아래.</td></tr>
 <tr><td><code>spawn_at</code></td><td>등장 시각 (s)</td></tr>
 <tr><td><code>fault</code></td><td>고장 코드: brake · motor · throttle · lock · display · tire · stem</td></tr>
 <tr><td><code>slot</code> / <code>charging</code></td><td>처음부터 슬롯에 바르게 서 있음 / 스탠드에서 충전 중</td></tr>
 <tr><td><code>silent</code> / <code>false_report</code></td><td>펌웨어가 요청하지 않음 (신고로만) / 오신고</td></tr>
 </tbody></table>
+
+<h4><code>model: false</code> 실행 기록 (발췌)</h4>
+<p><code>s6_verify_fail</code> 을 2026-11-24 16:24 에 돌린 기록입니다 (<code>role_D</code> <code>ca4c403</code>, kinematic 회귀). 1번은 <code>model: false</code>, 2번은 실물이 있습니다. 왼쪽 시각은 요청 접수부터 잰 초이고, 필드는 필요한 것만 남기고 소수는 반올림했습니다.</p>
+<div class="code-title">~/.ros/kickboard_ops/s6_verify_fail_1124_162454.jsonl (발췌)</div>
+<pre><code><span class="c"># 요청: 실물이 없어도 똑같이 접수됨</span>
+  0.0  scooter_fleet_sim  request_sent   {id: 1, has_model: <span class="k">false</span>}
+                          gps (5.94, 4.00)  true (5.00, 5.40)
+  0.0  scooter_fleet_sim  request_sent   {id: 2, has_model: <span class="k">true</span>}
+                          gps (-8.68, 5.77)  true (-8.00, 5.40)
+  0.0  queue_manager      enqueued       {id: 1} {id: 2}
+
+<span class="c"># 2번: 태그를 찾아 수거</span>
+ 33.9  mission_manager    state          NAVIGATING → VERIFYING
+ 42.8  mission_manager    state          VERIFYING → LOADING
+ 50.8  mission_manager    collected      {id: 2, dest: parking}
+
+<span class="c"># 1번: 회전 탐색 10초 → 확인 실패·알림</span>
+ 69.8  mission_manager    state          NAVIGATING → VERIFYING
+ 70.5  snap               robot          (4.27, 4.03), yaw  0.08 rad
+ 73.0  snap               robot          (4.27, 4.03), yaw  1.70
+ 75.0  snap               robot          (4.27, 4.03), yaw  3.00
+ 77.5  snap               robot          (4.27, 4.03), yaw -1.65
+ 79.9  mission_manager    alert          {id: 1, <span class="s">"verify_failed: tag not found"</span>}
+ 79.9  queue_manager      item_status    {id: 1, status: FAILED}
+ 81.0  mission_manager    state          FAILED → SELECTING</code></pre>
+<table><thead><tr><th>판단</th><th>기록에서 쓰인 데이터</th></tr></thead><tbody>
+<tr><td>어디로 갔나</td><td>요청의 GPS 좌표 (5.94, 4.00). YAML 위치와 1.7 m 차이(GPS 오차)</td></tr>
+<tr><td>태그가 보일 거리였나</td><td>로봇 (4.27, 4.03) 에서 YAML 위치 (5.00, 5.40) 까지 1.6 m. 카메라 범위 3 m 안</td></tr>
+<tr><td>둘러봤나</td><td>자리는 그대로, yaw 0.08 → 1.70 → 3.00 → −1.65 → −0.12 (80.0초). 카메라 62° 로 한 바퀴</td></tr>
+<tr><td>왜 실패로 봤나</td><td>VERIFYING 69.8 → 79.9초, 약 10초(<code>verify_timeout_sec</code>) 동안 1번 태그 검출 없음</td></tr>
+<tr><td>그 뒤</td><td>1번은 FAILED, 싣고 있던 2번을 주차구역 N1 에 하역(110.0초)하고 도킹(155.4초)</td></tr>
+</tbody></table>
+<p>11-23~11-24 에 돌린 s6 5건은 모두 같은 결과입니다: 1번 확인 실패, 2번 수거. 로봇이 가는 도중 누가 빌려 간 <code>s14_rent_in_progress</code> 5건도 10초 탐색 후 같은 확인 실패로 끝나고 2번을 수거했습니다. 기록 당시(<code>ca4c403</code> 까지)에는 제자리 회전으로 탐색했습니다.</p>
 
 <h3 id="events">이벤트</h3>
 <table><thead><tr><th>type</th><th>뜻</th></tr></thead><tbody>
@@ -791,7 +825,7 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <tr><td><code>rent</code> · <code>return</code></td><td>누가 빌려 감 / 반납</td></tr>
 <tr><td><code>report</code></td><td>사용자 신고 {reason, gps_error_m, note}</td></tr>
 <tr><td><code>fault</code></td><td>고장 발생 {code, detect}. <code>detect: on_inspect</code> 면 현장 확인 때 드러남</td></tr>
-<tr><td><code>park</code></td><td>사용자가 직접 슬롯에 세움 → 자동 취소</td></tr>
+<tr><td><code>park</code></td><td>사용자가 직접 주차구역 슬롯에 주차하여 요청 자동취소</td></tr>
 <tr><td><code>stand_fault</code> · <code>zone_closed</code></td><td>충전 스탠드 고장 / 구역 일시 폐쇄 {zone, duration}</td></tr>
 <tr><td><code>obstacle</code> · <code>pedestrian</code> · <code>remove_obstacle</code></td><td>장애물 · 보행자 추가 / 제거</td></tr>
 </tbody></table>
