@@ -747,12 +747,17 @@ xdg-open results/ops_replay.html</code></pre>
 <h1>시나리오 만들기·고치기</h1>
 <p class="lead">원하는 시나리오의 YAML파일이 생성되었는지 확인합니다. 실제로 원하는 시나리오대로 로봇이 움직이는지 기록되어있으므로 판단과정을 실제 판단에 사용된 데이터까지 함께 확인할 수 있습니다.</p>
 
-<h2 id="build">다시 만들기</h2>
+<h2 id="build">새로 만들기</h2>
 <pre><code>python3 src/kickboard_sim/scripts/build_knu_scenarios.py     <span class="c"># 시나리오 (좌표·접근·조건 검사)</span>
 python3 src/kickboard_sim/scripts/build_scenario_worlds.py   <span class="c"># 시나리오 전용 작은 world</span>
 python3 src/kickboard_sim/scripts/build_knu_campus.py        <span class="c"># 캠퍼스 맵 전체 (약 40초)</span>
 colcon build --packages-select kickboard_sim && source install/setup.bash</code></pre>
-<p>스크립트는 장소(건물 출입구, 보행로, 잔디, 슬롯)로 적힌 시나리오를 맵 좌표로 바꾸고 다음을 검사합니다: 캠퍼스 안 · 건물/물 위 아님 · 킥보드끼리 1.1 m 이상 · 도크에서 킥보드 옆까지 도달 가능 · 시나리오가 노리는 조건 성립.</p>
+<table><thead><tr><th>스크립트</th><th>하는 일</th></tr></thead><tbody>
+<tr><td><code>build_knu_scenarios.py</code></td><td>장소로 적힌 시나리오를 맵 좌표로 바꾸고 검사한 뒤 시나리오 YAML(<code>config/scenarios_knu/k*.yaml</code>) 생성</td></tr>
+<tr><td><code>build_scenario_worlds.py</code></td><td>시나리오 주변만 잘라 만든 작은 Gazebo world 생성 (<code>map:=local</code> 에서 씀)</td></tr>
+<tr><td><code>build_knu_campus.py</code></td><td>맵 전체(지도·world) 생성. 맵을 바꿀 때만 다시 실행</td></tr>
+</tbody></table>
+<p>장소를 좌표로 바꾸고 검사하는 역할은 <code>build_knu_scenarios.py</code> 합니다. 시나리오 생성 스크립트(<code>build_knu_scenarios.py</code>)는 장소(건물 출입구, 보행로, 잔디, 슬롯)로 적힌 시나리오를 맵 좌표로 바꾸고 다음을 검사합니다: 캠퍼스 안 · 건물/물 위 아님 · 벽·물·거치대에서 2.0 m 이상 · 킥보드끼리 3.5 m 이상 수거를 진행할 충분한 공간확보 · SCOOTOVER 충전 도크에서부터 킥보드를 수거할 수 있는 공간이 확보된 위치인지 확인.</p>
 
 <h2 id="yaml">YAML 형식</h2>
 <div class="code-title">src/kickboard_sim/config/scenarios_knu/k04.yaml (발췌)</div>
@@ -777,46 +782,13 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <h3 id="fields">킥보드 필드</h3>
 <table><thead><tr><th>필드</th><th>뜻</th></tr></thead><tbody>
 <tr><td><code>x</code> <code>y</code> <code>tilt_deg</code> <code>battery_pct</code></td><td>위치·기울기·배터리 (tilt &gt; 45° = 넘어짐)</td></tr>
-<tr><td><code>yaw_deg</code></td><td>map 프레임에서 킥보드가 향하는 방향(도). 0° = +x(동쪽), 90° = +y(북쪽), 반시계가 +. 생성 스크립트(<code>build_knu_scenarios.py</code>)가 −180~180 으로 맞추고, <code>scooter_fleet_sim</code> 이 라디안으로 바꿔 씁니다. 슬롯 킥보드는 슬롯 방향을 받습니다.</td></tr>
-<tr><td><code>model</code></td><td><code>false</code> 면 요청만 오고 실물 없음 (확인 실패 검증). <code>scooter_fleet_sim</code> 은 Gazebo 모델 없이 요청만 보내고, <code>analyze</code> 는 실제 요청 수에서 뺍니다. 현재 k00~k32 YAML 에는 <code>model: false</code> 가 없습니다. 실행 기록은 표 아래.</td></tr>
+<tr><td><code>yaw_deg</code></td><td>킥보드가 향하는 방향 (°, map 프레임). 0° = 동쪽(+x), 90° = 북쪽(+y), 반시계가 +, −180° ~ 180°. 슬롯에 서 있으면 슬롯 방향</td></tr>
+<tr><td><code>model</code></td><td><code>false</code> 면 요청만 오고 실물 없음 (잘못된 요청·이미 치워진 킥보드). 기본 <code>true</code></td></tr>
 <tr><td><code>spawn_at</code></td><td>등장 시각 (s)</td></tr>
 <tr><td><code>fault</code></td><td>고장 코드: brake · motor · throttle · lock · display · tire · stem</td></tr>
 <tr><td><code>slot</code> / <code>charging</code></td><td>처음부터 슬롯에 바르게 서 있음 / 스탠드에서 충전 중</td></tr>
 <tr><td><code>silent</code> / <code>false_report</code></td><td>펌웨어가 요청하지 않음 (신고로만) / 오신고</td></tr>
 </tbody></table>
-
-<h4><code>model: false</code> 실행 기록 (발췌)</h4>
-<p><code>s6_verify_fail</code> 을 2026-11-24 16:24 에 돌린 기록입니다 (<code>role_D</code> <code>ca4c403</code>, kinematic 회귀). 1번은 <code>model: false</code>, 2번은 실물이 있습니다. 왼쪽 시각은 요청 접수부터 잰 초이고, 필드는 필요한 것만 남기고 소수는 반올림했습니다.</p>
-<div class="code-title">~/.ros/kickboard_ops/s6_verify_fail_1124_162454.jsonl (발췌)</div>
-<pre><code><span class="c"># 요청: 실물이 없어도 똑같이 접수됨</span>
-  0.0  scooter_fleet_sim  request_sent   {id: 1, has_model: <span class="k">false</span>}
-                          gps (5.94, 4.00)  true (5.00, 5.40)
-  0.0  scooter_fleet_sim  request_sent   {id: 2, has_model: <span class="k">true</span>}
-                          gps (-8.68, 5.77)  true (-8.00, 5.40)
-  0.0  queue_manager      enqueued       {id: 1} {id: 2}
-
-<span class="c"># 2번: 태그를 찾아 수거</span>
- 33.9  mission_manager    state          NAVIGATING → VERIFYING
- 42.8  mission_manager    state          VERIFYING → LOADING
- 50.8  mission_manager    collected      {id: 2, dest: parking}
-
-<span class="c"># 1번: 회전 탐색 10초 → 확인 실패·알림</span>
- 69.8  mission_manager    state          NAVIGATING → VERIFYING
- 70.5  snap               robot          (4.27, 4.03), yaw  0.08 rad
- 73.0  snap               robot          (4.27, 4.03), yaw  1.70
- 75.0  snap               robot          (4.27, 4.03), yaw  3.00
- 77.5  snap               robot          (4.27, 4.03), yaw -1.65
- 79.9  mission_manager    alert          {id: 1, <span class="s">"verify_failed: tag not found"</span>}
- 79.9  queue_manager      item_status    {id: 1, status: FAILED}
- 81.0  mission_manager    state          FAILED → SELECTING</code></pre>
-<table><thead><tr><th>판단</th><th>기록에서 쓰인 데이터</th></tr></thead><tbody>
-<tr><td>어디로 갔나</td><td>요청의 GPS 좌표 (5.94, 4.00). YAML 위치와 1.7 m 차이(GPS 오차)</td></tr>
-<tr><td>태그가 보일 거리였나</td><td>로봇 (4.27, 4.03) 에서 YAML 위치 (5.00, 5.40) 까지 1.6 m. 카메라 범위 3 m 안</td></tr>
-<tr><td>둘러봤나</td><td>자리는 그대로, yaw 0.08 → 1.70 → 3.00 → −1.65 → −0.12 (80.0초). 카메라 62° 로 한 바퀴</td></tr>
-<tr><td>왜 실패로 봤나</td><td>VERIFYING 69.8 → 79.9초, 약 10초(<code>verify_timeout_sec</code>) 동안 1번 태그 검출 없음</td></tr>
-<tr><td>그 뒤</td><td>1번은 FAILED, 싣고 있던 2번을 주차구역 N1 에 하역(110.0초)하고 도킹(155.4초)</td></tr>
-</tbody></table>
-<p>11-23~11-24 에 돌린 s6 5건은 모두 같은 결과입니다: 1번 확인 실패, 2번 수거. 로봇이 가는 도중 누가 빌려 간 <code>s14_rent_in_progress</code> 5건도 10초 탐색 후 같은 확인 실패로 끝나고 2번을 수거했습니다. 기록 당시(<code>ca4c403</code> 까지)에는 제자리 회전으로 탐색했습니다.</p>
 
 <h3 id="events">이벤트</h3>
 <table><thead><tr><th>type</th><th>뜻</th></tr></thead><tbody>
