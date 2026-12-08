@@ -43,11 +43,11 @@ ROBOT_CAPACITY = 2          # 적재함 칸 수 (SCOOTOVER v19 적재 레인 2�
 ROBOT_RETURN = 20.0         # 로봇 복귀 배터리 (%)
 DOCK_STAGING = (3.5, 3.0, 2.5, 2.0)   # collector dock_staging 와 같게
 DEFAULT_CHARGE_CAP = 8      # 충전 주차구역 스탠드 수 (맵 기본값, 시나리오에서 덮어쓸 수 있음)
-REASONS = {                 # 요청 사유 -> (코드, 표시 이름, 우선순위 가중치)
+REASONS = {                 # 요청 사유 -> (코드, 표시 이름, 우선순위 가중치). queue_logic.REASON_WEIGHT 와 같게
     'obstruction': (5, '통행 방해 신고', 4.0),     # 출입구·점자블록·통로를 막았다는 사용자 신고
-    'fallen': (1, '넘어짐', 3.0),
-    'broken': (4, '고장', 2.5),
-    'illegal': (2, '불법 주차', 2.0),            # 주차구역 밖, 금지 장소(출입구 앞·잔디·도로)
+    'illegal': (2, '불법 주차', 3.0),            # 주차구역 밖, 금지 장소(출입구 앞·잔디·도로)
+    'fallen': (1, '넘어짐', 2.5),
+    'broken': (4, '고장', 2.0),
     'reported': (6, '신고 접수', 2.0),           # 방치·기타 사용자 신고
     'misaligned': (7, '정렬 불량', 1.5),         # 주차구역 안이지만 슬롯에 바르게 서 있지 않음
     'low_battery': (3, '배터리 부족', 1.0),
@@ -493,7 +493,7 @@ def build_all():
     p = Placer(4)
     S(id='k04', title='넘어진 킥보드', cat='A 상태별 기본', based_on=['s1_single', 's16_refall_after_drop'],
       situation='바람 부는 날 인문대(104) 앞 보행로에 1대가 처음부터 넘어져 있고, 30초에 대운동장 옆 도로가의 킥보드가 넘어진다.',
-      mission='넘어진 킥보드를 들어 세워 적재하고, 일반 주차구역에 바르게 세운다. 넘어짐 요청은 다른 요청보다 먼저 처리한다.',
+      mission='넘어진 킥보드를 들어 세워 적재하고, 일반 주차구역에 바르게 세운다. 두 대 모두 구역 밖이라 넘어짐(2.5)이 아니라 구역 밖(3.0) 요청으로 접수된다.',
       scooters=[sc(p.walkway(104, '인문대 앞 보행로'), tilt_deg=90, battery_pct=70),
                 sc(p.roadside('대운동장', '대운동장 옆 도로가'), battery_pct=55)],
       events=[{'t': 30, 'id': 2, 'type': 'fall'}])
@@ -522,7 +522,7 @@ def build_all():
     p = Placer(8)
     S(id='k08', title='한 장소에 상태가 다른 킥보드 7대', cat='A 상태별 기본', based_on=['s3_full_load', 's9_drop_sites'],
       situation='점심 직후 복지관(305) 주변에 7대가 있다: 정렬 완료 2, 넘어짐 1, 배터리 부족 1, 고장 1, 출입구 앞 불법 주차 1, 구역 안 비뚤게 1.',
-      mission='정렬 완료 2대는 그대로 두고, 나머지 5대를 우선순위(넘어짐 > 고장 > 불법 주차 > 정렬 불량 > 배터리)대로 수거해 각 목적지로 보낸다.',
+      mission='정렬 완료 2대는 그대로 두고, 나머지 5대를 우선순위(구역 밖 > 넘어짐 > 고장 > 정렬 불량 > 배터리, 구역 밖에서 넘어지거나 고장 나면 구역 밖으로 침)대로 수거해 각 목적지로 보낸다.',
       scooters=[sc(p.slot('P18-01'), battery_pct=80), sc(p.slot('P18-02'), battery_pct=74),
                 sc(p.walkway(305, '복지관 앞 보행로'), tilt_deg=90, battery_pct=62),
                 sc(p.walkway(305, '복지관 옆 보행로'), battery_pct=7),
@@ -534,7 +534,7 @@ def build_all():
     p = Placer(9)
     S(id='k09', title='넘어졌고 배터리도 부족', cat='B 복합 판단', based_on=['s4_low_battery'],
       situation='첨성관(114) 기숙사 앞 보행로에 넘어진 킥보드가 있고 배터리가 8 % 다.',
-      mission='넘어짐으로 높은 우선순위로 수거하되, 목적지는 일반 구역이 아니라 충전 주차구역이다.',
+      mission='구역 밖에 넘어져 높은 우선순위로 수거하되, 목적지는 일반 구역이 아니라 충전 주차구역이다.',
       scooters=[sc(p.walkway(114, '첨성관 앞 보행로'), tilt_deg=90, battery_pct=8)])
 
     p = Placer(10)

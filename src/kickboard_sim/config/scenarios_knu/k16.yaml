@@ -8,31 +8,31 @@ based_on: [s19_peak_stream, s5_aging]
 situation: "기말고사가 끝난 오후, 5분 동안 캠퍼스 전역에서 25건의 수거 요청이 들어온다(넘어짐·불법 주차·배터리 부족·고장 섞임)."
 mission: "점수식(사유 우선순위 + 대기 시간 − 거리)으로 고르고, 2대씩 묶어 여러 번 왕복한다. 먼 곳 요청도 기아 방지 상한 안에 선택돼야 한다."
 expected:   # 킥보드별 예상 처리. order = 예상 처리 순서(우선순위), zone = 남은 칸을 따져 배정한 구역 (정책: 고장 > 배터리 부족 > 일반)
-  - {id: 1, order: 8, dest: general, zone: P08, reasons: ["불법 주차"], hint: "P08 110 정보화본부 인근 (60 m)"}
-  - {id: 2, order: 9, dest: charging, zone: C4, reasons: ["불법 주차", "배터리 부족"], hint: "C4 글로벌플라자 광장 (74 m)"}
-  - {id: 3, order: 1, dest: general, zone: P15, reasons: ["넘어짐", "불법 주차"], hint: "P15 106 인문한국진흥관 인근 (117 m)"}
-  - {id: 4, order: 13, dest: general, zone: P02, reasons: ["불법 주차"], hint: "P02 120 예술대학 인근 (102 m)"}
-  - {id: 5, order: 7, dest: broken, zone: P06, reasons: ["고장", "불법 주차", "배터리 부족"], hint: "P06 111 중앙도서관 인근 (42 m)"}
-  - {id: 6, order: 23, dest: general, zone: P01, reasons: ["불법 주차"], hint: "P01 124 누리관 인근 (44 m)"}
-  - {id: 7, order: 10, dest: general, zone: P10, reasons: ["불법 주차"], hint: "P10 114 첨성관 인근 (71 m)"}
-  - {id: 8, order: 2, dest: charging, zone: C4, reasons: ["넘어짐", "불법 주차", "배터리 부족"], hint: "C4 글로벌플라자 광장 (195 m)"}
-  - {id: 9, order: 11, dest: general, zone: P18, reasons: ["불법 주차"], hint: "P18 305 복지관 인근 (71 m)"}
-  - {id: 10, order: 17, dest: general, zone: P17, reasons: ["불법 주차"], hint: "P17 304 제4합동강의동 인근 (18 m)"}
-  - {id: 11, order: 21, dest: charging, zone: C2, reasons: ["불법 주차", "배터리 부족"], hint: "C2 편의점 인근 (복지관) (158 m)"}
-  - {id: 12, order: 24, dest: general, zone: P15, reasons: ["불법 주차"], hint: "P15 106 인문한국진흥관 인근 (77 m)"}
-  - {id: 13, order: 3, dest: general, zone: P15, reasons: ["넘어짐", "불법 주차"], hint: "P15 106 인문한국진흥관 인근 (57 m)"}
-  - {id: 14, order: 6, dest: broken, zone: P16, reasons: ["고장", "불법 주차", "배터리 부족"], hint: "P16 210 제2과학관 인근 (24 m)"}
-  - {id: 15, order: 12, dest: general, zone: P16, reasons: ["불법 주차"], hint: "P16 210 제2과학관 인근 (84 m)"}
-  - {id: 16, order: 19, dest: general, zone: P20, reasons: ["불법 주차"], hint: "P20 213 제1체육관 인근 (13 m)"}
-  - {id: 17, order: 22, dest: charging, zone: C8, reasons: ["불법 주차", "배터리 부족"], hint: "C8 대운동장 쪽 (289 m)"}
-  - {id: 18, order: 5, dest: general, zone: P33, reasons: ["넘어짐", "불법 주차"], hint: "P33 공대9호관 (88 m)"}
-  - {id: 19, order: 14, dest: general, zone: P25, reasons: ["불법 주차"], hint: "P25 412 미래창직관 인근 (30 m)"}
-  - {id: 20, order: 15, dest: charging, zone: C7, reasons: ["불법 주차", "배터리 부족"], hint: "C7 테니스장 쪽 (149 m)"}
-  - {id: 21, order: 16, dest: general, zone: P29, reasons: ["불법 주차"], hint: "P29 419 공대8호관 인근 (32 m)"}
-  - {id: 22, order: 20, dest: general, zone: P33, reasons: ["불법 주차"], hint: "P33 공대9호관 (40 m)"}
-  - {id: 23, order: 4, dest: broken, zone: P29, reasons: ["넘어짐", "고장", "불법 주차", "배터리 부족"], hint: "P29 419 공대8호관 인근 (25 m)"}
+  - {id: 1, order: 1, dest: general, zone: P08, reasons: ["불법 주차"], hint: "P08 110 정보화본부 인근 (60 m)"}
+  - {id: 2, order: 2, dest: charging, zone: C4, reasons: ["불법 주차", "배터리 부족"], hint: "C4 글로벌플라자 광장 (74 m)"}
+  - {id: 3, order: 3, dest: general, zone: P15, reasons: ["넘어짐", "불법 주차"], hint: "P15 106 인문한국진흥관 인근 (117 m)"}
+  - {id: 4, order: 10, dest: general, zone: P02, reasons: ["불법 주차"], hint: "P02 120 예술대학 인근 (102 m)"}
+  - {id: 5, order: 17, dest: broken, zone: P06, reasons: ["고장", "불법 주차", "배터리 부족"], hint: "P06 111 중앙도서관 인근 (42 m)"}
+  - {id: 6, order: 21, dest: general, zone: P01, reasons: ["불법 주차"], hint: "P01 124 누리관 인근 (44 m)"}
+  - {id: 7, order: 4, dest: general, zone: P10, reasons: ["불법 주차"], hint: "P10 114 첨성관 인근 (71 m)"}
+  - {id: 8, order: 5, dest: charging, zone: C4, reasons: ["넘어짐", "불법 주차", "배터리 부족"], hint: "C4 글로벌플라자 광장 (195 m)"}
+  - {id: 9, order: 6, dest: general, zone: P18, reasons: ["불법 주차"], hint: "P18 305 복지관 인근 (71 m)"}
+  - {id: 10, order: 14, dest: general, zone: P17, reasons: ["불법 주차"], hint: "P17 304 제4합동강의동 인근 (18 m)"}
+  - {id: 11, order: 19, dest: charging, zone: C2, reasons: ["불법 주차", "배터리 부족"], hint: "C2 편의점 인근 (복지관) (158 m)"}
+  - {id: 12, order: 23, dest: general, zone: P15, reasons: ["불법 주차"], hint: "P15 106 인문한국진흥관 인근 (77 m)"}
+  - {id: 13, order: 7, dest: general, zone: P15, reasons: ["넘어짐", "불법 주차"], hint: "P15 106 인문한국진흥관 인근 (57 m)"}
+  - {id: 14, order: 8, dest: broken, zone: P16, reasons: ["고장", "불법 주차", "배터리 부족"], hint: "P16 210 제2과학관 인근 (24 m)"}
+  - {id: 15, order: 9, dest: general, zone: P16, reasons: ["불법 주차"], hint: "P16 210 제2과학관 인근 (84 m)"}
+  - {id: 16, order: 16, dest: general, zone: P20, reasons: ["불법 주차"], hint: "P20 213 제1체육관 인근 (13 m)"}
+  - {id: 17, order: 20, dest: charging, zone: C8, reasons: ["불법 주차", "배터리 부족"], hint: "C8 대운동장 쪽 (289 m)"}
+  - {id: 18, order: 24, dest: general, zone: P33, reasons: ["넘어짐", "불법 주차"], hint: "P33 공대9호관 (88 m)"}
+  - {id: 19, order: 11, dest: general, zone: P25, reasons: ["불법 주차"], hint: "P25 412 미래창직관 인근 (30 m)"}
+  - {id: 20, order: 12, dest: charging, zone: C7, reasons: ["불법 주차", "배터리 부족"], hint: "C7 테니스장 쪽 (149 m)"}
+  - {id: 21, order: 13, dest: general, zone: P29, reasons: ["불법 주차"], hint: "P29 419 공대8호관 인근 (32 m)"}
+  - {id: 22, order: 18, dest: general, zone: P33, reasons: ["불법 주차"], hint: "P33 공대9호관 (40 m)"}
+  - {id: 23, order: 22, dest: broken, zone: P29, reasons: ["넘어짐", "고장", "불법 주차", "배터리 부족"], hint: "P29 419 공대8호관 인근 (25 m)"}
   - {id: 24, order: 25, dest: general, zone: P29, reasons: ["불법 주차"], hint: "P29 419 공대8호관 인근 (59 m)"}
-  - {id: 25, order: 18, dest: general, zone: P32, reasons: ["불법 주차"], hint: "P32 421 수의과대학부속동물병원 인근 (110 m)"}
+  - {id: 25, order: 15, dest: general, zone: P32, reasons: ["불법 주차"], hint: "P32 421 수의과대학부속동물병원 인근 (110 m)"}
 pass_criteria:
   - "고장 분류 칸 (반대 방향): #5,14,23 → 고장 분류 칸에 반대 방향으로 섬"
   - "충전 주차구역: #2,8,11,17,20 → 충전 스탠드에 꽂힘 (빈 스탠드, 방향 ±15°)"

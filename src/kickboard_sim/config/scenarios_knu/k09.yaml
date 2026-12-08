@@ -6,7 +6,7 @@ category: "B 복합 판단"
 map: knu_campus_flat
 based_on: [s4_low_battery]
 situation: "첨성관(114) 기숙사 앞 보행로에 넘어진 킥보드가 있고 배터리가 8 % 다."
-mission: "넘어짐으로 높은 우선순위로 수거하되, 목적지는 일반 구역이 아니라 충전 주차구역이다."
+mission: "구역 밖에 넘어져 높은 우선순위로 수거하되, 목적지는 일반 구역이 아니라 충전 주차구역이다."
 expected:   # 킥보드별 예상 처리. order = 예상 처리 순서(우선순위), zone = 남은 칸을 따져 배정한 구역 (정책: 고장 > 배터리 부족 > 일반)
   - {id: 1, order: 1, dest: charging, zone: C2, reasons: ["넘어짐", "불법 주차", "배터리 부족"], hint: "C2 편의점 인근 (복지관) (268 m)"}
 pass_criteria:

@@ -8,8 +8,8 @@ based_on: [s8_auto_cancel, s13_rent_waiting]
 situation: "경상대(308) 앞 보행로의 불법 주차 킥보드가 대기열에 있는 동안, 사용자가 반납하면서 P17 구역 빈 슬롯에 바르게 다시 세운다."
 mission: "대기열에서 자동 취소하고 그 킥보드로 가지 않는다. 다른 요청(넘어진 1대)은 그대로 처리한다."
 expected:   # 킥보드별 예상 처리. order = 예상 처리 순서(우선순위), zone = 남은 칸을 따져 배정한 구역 (정책: 고장 > 배터리 부족 > 일반)
-  - {id: 1, order: 2, dest: cancelled, zone: null, reasons: ["불법 주차"], hint: "펌웨어 보고(대여 중·슬롯 주차)로 대기열에서 제거, 그 킥보드로 가지 않음"}
-  - {id: 2, order: 1, dest: general, zone: P17, reasons: ["넘어짐", "불법 주차"], hint: "P17 304 제4합동강의동 인근 (119 m)"}
+  - {id: 1, order: 1, dest: cancelled, zone: null, reasons: ["불법 주차"], hint: "펌웨어 보고(대여 중·슬롯 주차)로 대기열에서 제거, 그 킥보드로 가지 않음"}
+  - {id: 2, order: 2, dest: general, zone: P17, reasons: ["넘어짐", "불법 주차"], hint: "P17 304 제4합동강의동 인근 (119 m)"}
 pass_criteria:
   - "일반 주차구역 슬롯: #2 → 일반 구역 슬롯에 정상 방향으로 섬 (슬롯 중심 ±0.3 m, 방향 ±15°)"
   - "요청 자동 취소 (대여·사용자 정렬): #1 → 취소 사유가 기록되고 로봇이 그 킥보드에서 수거 동작을 하지 않음"

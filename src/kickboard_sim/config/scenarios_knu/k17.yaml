@@ -9,9 +9,9 @@ situation: "공대 거리에서 4대를 2대씩 싣는다: 배터리 부족 2, �
 mission: "하역 순서를 거리 기준으로 정해 순회할 때마다 실은 2대를 각 목적지(일반 구역·고장 칸·충전구역)에 내린다."
 expected:   # 킥보드별 예상 처리. order = 예상 처리 순서(우선순위), zone = 남은 칸을 따져 배정한 구역 (정책: 고장 > 배터리 부족 > 일반)
   - {id: 1, order: 4, dest: charging, zone: C7, reasons: ["불법 주차", "배터리 부족"], hint: "C7 테니스장 쪽 (155 m)"}
-  - {id: 2, order: 3, dest: charging, zone: C7, reasons: ["불법 주차", "배터리 부족"], hint: "C7 테니스장 쪽 (103 m)"}
-  - {id: 3, order: 1, dest: broken, zone: P25, reasons: ["고장", "불법 주차"], hint: "P25 412 미래창직관 인근 (31 m)"}
-  - {id: 4, order: 2, dest: general, zone: P25, reasons: ["불법 주차"], hint: "P25 412 미래창직관 인근 (75 m)"}
+  - {id: 2, order: 2, dest: charging, zone: C7, reasons: ["불법 주차", "배터리 부족"], hint: "C7 테니스장 쪽 (103 m)"}
+  - {id: 3, order: 3, dest: broken, zone: P25, reasons: ["고장", "불법 주차"], hint: "P25 412 미래창직관 인근 (31 m)"}
+  - {id: 4, order: 1, dest: general, zone: P25, reasons: ["불법 주차"], hint: "P25 412 미래창직관 인근 (75 m)"}
 pass_criteria:
   - "고장 분류 칸 (반대 방향): #3 → 고장 분류 칸에 반대 방향으로 섬"
   - "충전 주차구역: #1,2 → 충전 스탠드에 꽂힘 (빈 스탠드, 방향 ±15°)"

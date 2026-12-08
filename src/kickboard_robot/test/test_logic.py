@@ -174,9 +174,22 @@ def test_goto_hysteresis_no_translate_on_small_drift():
 
 
 def test_ranked_uses_given_route_distance():
-    near_by_road = ql.Item('road', ql.OUT_OF_ZONE, 10.0, 0.0, 0, 0, 0.0)
-    behind_wall = ql.Item('wall', ql.BROKEN, 47.0, 0.0, 0, 0, 0.0)
+    near_by_road = ql.Item('road', ql.BROKEN, 10.0, 0.0, 0, 0, 0.0)
+    behind_wall = ql.Item('wall', ql.OUT_OF_ZONE, 47.0, 0.0, 0, 0, 0.0)
     w, items = ql.Weights(100.0, 0.5, 1.0), [near_by_road, behind_wall]
     assert ql.ranked(items, 0.0, (0.0, 0.0), w)[0].id == 'wall'                 # 직선거리
     path = {'road': 10.0, 'wall': 178.0}
     assert ql.ranked(items, 0.0, (0.0, 0.0), w, lambda xy, it: path[it.id])[0].id == 'road'
+
+
+def test_top_reason_picks_highest_weight():
+    assert ql.top_reason([]) == 0
+    assert ql.top_reason([ql.FALLEN, ql.OUT_OF_ZONE]) == ql.OUT_OF_ZONE      # 구역 밖에 넘어짐 -> 3.0
+    assert ql.top_reason([ql.BROKEN, ql.OUT_OF_ZONE]) == ql.OUT_OF_ZONE      # 구역 밖 고장 -> 3.0
+    assert ql.top_reason([ql.FALLEN, ql.BROKEN]) == ql.FALLEN                # 구역 안에서 넘어진 고장 -> 2.5
+    assert ql.top_reason([ql.MISALIGNED, ql.LOW_BATTERY]) == ql.MISALIGNED
+
+
+def test_reason_weight_order():
+    w = ql.REASON_WEIGHT
+    assert w[ql.OBSTRUCTION] > w[ql.OUT_OF_ZONE] > w[ql.FALLEN] > w[ql.BROKEN] > w[ql.MISALIGNED] > w[ql.LOW_BATTERY]
