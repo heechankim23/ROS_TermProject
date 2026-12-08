@@ -928,7 +928,7 @@ def to_yaml(scn, rows):
         L.append(f'gps_noise_sigma: {ov.pop("gps_noise_sigma")}')
     if ov:
         L.append('overrides: {' + ', '.join(f'{k}: {v}' for k, v in ov.items()) + '}')
-    L.append('scooters:          # id = AprilTag id. place: entrance|walkway|lawn|roadside|stairs|slot|zone_loose')
+    L.append('scooters:          # id = 킥보드 태그 id (시뮬 검출). place: entrance|walkway|lawn|roadside|stairs|slot|zone_loose')
     for s in scn['scooters']:
         f = [f'id: {s["id"]}', f'x: {s["x"]}', f'y: {s["y"]}', f'yaw_deg: {s["yaw_deg"]}']
         if s.get('tilt_deg'):
