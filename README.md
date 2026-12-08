@@ -265,7 +265,7 @@ map: knu_campus_flat
 robot: {initial_battery_pct: 100, capacity: 2}
 expected:            # 킥보드별 예상 처리 (check_knu_runs.py 가 비교)
   - {id: 3, order: 1, dest: general, zone: P18, reasons: ["넘어짐", "불법 주차"]}
-scooters:            # id = AprilTag id. model: false 면 요청만 오고 실물 없음, spawn_at: 등장 시각(s)
+scooters:            # id = 킥보드 태그 id (시뮬 검출). model: false 면 요청만 오고 실물 없음, spawn_at: 등장 시각(s)
   - {id: 3, x: 378.28, y: -122.47, yaw_deg: 147.4, tilt_deg: 90, battery_pct: 62}
   # 캠퍼스 필드: fault, slot, charging, silent, false_report
 events:              # fall | stand | battery | move | rent | return | obstacle | remove_obstacle | pedestrian

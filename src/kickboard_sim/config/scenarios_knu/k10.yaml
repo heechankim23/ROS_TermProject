@@ -14,5 +14,5 @@ pass_criteria:
   - "충돌 0회, 계단·건물·운동장 진입 0회"
   - "모든 요청이 완료·취소·실패 중 하나로 닫힘"
 robot: {initial_battery_pct: 100, capacity: 2}
-scooters:          # id = AprilTag id. place: entrance|walkway|lawn|roadside|stairs|slot|zone_loose
+scooters:          # id = 킥보드 태그 id (시뮬 검출). place: entrance|walkway|lawn|roadside|stairs|slot|zone_loose
   - {id: 1, x: 384.99, y: -121.08, yaw_deg: -20.7, battery_pct: 5, fault: motor, place: roadside, where: "복지관 앞 도로가"}

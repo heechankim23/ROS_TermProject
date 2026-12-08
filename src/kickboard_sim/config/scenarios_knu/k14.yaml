@@ -45,7 +45,7 @@ pass_criteria:
   - "모든 요청이 완료·취소·실패 중 하나로 닫힘"
 robot: {initial_battery_pct: 100, capacity: 2}
 overrides: {charging_capacity: 5}
-scooters:          # id = AprilTag id. place: entrance|walkway|lawn|roadside|stairs|slot|zone_loose
+scooters:          # id = 킥보드 태그 id (시뮬 검출). place: entrance|walkway|lawn|roadside|stairs|slot|zone_loose
   - {id: 1, x: 370.879, y: -173.999, yaw_deg: 34.6, battery_pct: 33, slot: C2-01, charging: true, place: slot, where: "C2 편의점 인근 (복지관) 01번 칸"}
   - {id: 2, x: 371.231, y: -174.51, yaw_deg: 34.6, battery_pct: 36, slot: C2-02, charging: true, place: slot, where: "C2 편의점 인근 (복지관) 02번 칸"}
   - {id: 3, x: 371.583, y: -175.02, yaw_deg: 34.6, battery_pct: 39, slot: C2-03, charging: true, place: slot, where: "C2 편의점 인근 (복지관) 03번 칸"}
