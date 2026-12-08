@@ -1408,6 +1408,37 @@ ros2 launch kickboard_sim bringup.launch.py scenario:=&lt;시나리오&gt; map:=
 </article>
 
 
+<article class="page" data-id="howto-contrib" data-group="How-to" data-title="개발에 참여하기">
+<h1>개발에 참여하기</h1>
+<p class="lead">코드를 고쳐 올릴 때의 규칙입니다. 기준 문서는 저장소의 <code>README.md</code> 9장과 <code>CONTRIBUTING.md</code> 입니다.</p>
+
+<h2 id="where">어디를 고치나</h2>
+<ul>
+<li>노드 파일(<code>*.py</code> 노드)은 <b>통신부</b>, 계산 모듈(<code>*_logic.py</code>, <code>kinematic_planner.py</code>, <code>queue_logic.py</code> 등)은 <b>가공부</b>입니다. 개선은 되도록 가공부에서 합니다 (<a href="#/pipeline">통신부와 가공부</a>).</li>
+<li>가공부에는 <code>rclpy</code> · 메시지 타입을 import 하지 않습니다. 입력·출력은 파이썬 값(float, tuple, list, dataclass)으로 해서 ROS 없이 테스트와 측정을 할 수 있게 합니다.</li>
+<li>가공부 함수의 입력·출력 형태를 바꾸면 그 함수를 부르는 노드도 같은 변경에서 고칩니다.</li>
+<li>새 파라미터는 <code>src/kickboard_sim/config/robot_params.yaml</code> 에 기본값과 한 줄 설명을 같이 넣습니다.</li>
+</ul>
+
+<h2 id="interface">통신부 변경</h2>
+<p>토픽·서비스·액션·노드 이름 추가/변경, <code>kickboard_interfaces</code> 메시지 수정, 발행 주기 변경은 다른 역할의 노드를 깨뜨릴 수 있습니다. 팀에 미리 알리고, msg·srv·action 변경은 기술 리드를 거칩니다.</p>
+
+<h2 id="tests">테스트</h2>
+<ul>
+<li>단위 테스트는 <code>src/kickboard_robot/test/</code> 에 있고 pytest 로 돕니다. 가공부를 고치거나 새로 만들면 같은 폴더에 <code>test_&lt;모듈&gt;.py</code> 를 추가합니다.</li>
+<li>ROS 패키지가 필요한 테스트는 rclpy 가 없는 환경에서 실패 대신 <code>skipped</code> 로 건너뜁니다.</li>
+</ul>
+
+<h2 id="before-push">올리기 전에 돌릴 것</h2>
+<pre><code>colcon build --symlink-install &amp;&amp; source install/setup.bash
+cd src/kickboard_robot &amp;&amp; python3 -m pytest -q test/ &amp;&amp; cd -
+python3 tools/bench_logic.py                      <span class="c"># 가공부를 고쳤으면 전후 비교</span>
+./run_all_knu.sh --kinematic k03 k04 k07          <span class="c"># 빠른 확인 (CI 와 같은 3개)</span>
+./run_all_knu.sh --gui --rtf 4                    <span class="c"># 전체 (Gazebo, k00~k32)</span></code></pre>
+<p>CI(<code>.github/workflows/ci.yml</code>)는 빌드 → 단위 테스트 → 벤치마크 → kinematic 시나리오 3개(k03, k04, k07)를 돕니다. 2026-11-25 부터 자동 실행은 꺼져 있어, 필요하면 저장소 Actions 탭에서 직접 실행합니다. Gazebo 시나리오는 CI 에서 돌리지 않으니 각자 PC 에서 확인합니다.</p>
+
+</article>
+
 <article class="page" data-id="howto-trouble" data-group="How-to" data-title="문제 해결">
 <h1>문제 해결</h1>
 <p class="lead">자주 만나는 증상과 해결법입니다. 설치할 때 나는 오류는 <a href="#/install/install-errors">설치와 빌드</a>에 있습니다.</p>
