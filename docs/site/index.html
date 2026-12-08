@@ -205,7 +205,7 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 <header class="topbar">
   <button class="icon-btn menu-btn" id="menuBtn" aria-label="메뉴">☰</button>
   <a class="logo" href="#/intro"><span class="logo-mark">S</span>SCOOTOVER <small>Docs</small></a>
-  <span class="version">v1.0 · 2026-11-29</span>
+  <span class="version">v1.0 · 2026-12-08</span>
   <div class="spacer"></div>
   <div class="search">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -224,7 +224,7 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 <!-- ===================================================== 시작하기 -->
 <article class="page" data-id="grp-start" data-group="시작하기" data-title="시작하기" data-overview="1">
 <h1>시작하기</h1>
-<p class="lead">SCOOTOVER가 어떤 서비스인지 보고, 설치한 뒤 시나리오 하나를 직접 돌려 봅니다.</p>
+<p class="lead">SCOOTOVER 가 어떤 서비스인지 보고, 설치한 뒤 시나리오 하나를 직접 돌려 봅니다.</p>
 <p>도입을 검토하는 운영 업체는 소개와 빠른 시작만 읽어도 서비스가 어떻게 돌아가는지 볼 수 있습니다. 코드를 받아 고칠 학생·개발자는 설치와 빌드부터 순서대로 읽으세요.</p>
 <h2 id="pages-start">이 목차의 페이지</h2>
 <ol class="grp-list"></ol>
@@ -238,20 +238,20 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 
 <h2 id="problem">해결하는 문제</h2>
 <p>공유 킥보드 운영 업체는 넘어진 킥보드, 출입구 앞 불법 주차, 배터리가 떨어진 킥보드를 치우기 위해 사람이 직접 돌아다닙니다. 민원이 들어온 뒤에야 움직이는 경우가 많고, 고장 난 킥보드가 정상 킥보드 사이에 섞여 다시 대여되기도 합니다.</p>
-<p>SCOOTOVER는 킥보드가 보내는 상태 데이터와 사용자 신고를 받아 로봇이 스스로 처리합니다. 사람은 로봇이 처리하지 못한 건만 관리자 알림으로 받습니다.</p>
+<p>SCOOTOVER 는 킥보드가 보내는 상태 데이터와 사용자 신고를 받아 로봇이 스스로 처리합니다. 사람은 로봇이 처리하지 못한 건만 관리자 알림으로 받습니다.</p>
 
 <h2 id="what">주요 기능</h2>
 <div class="cards">
   <div class="card"><b>요청 접수와 대기열</b><span>킥보드가 보내는 상태(넘어짐·구역 밖·배터리)와 사용자 신고를 받아 점수식으로 순서를 정합니다.</span></div>
-  <div class="card"><b>자동차식 주행</b><span>제자리 회전 없이, 최소 회전 반경 1.8 m의 Hybrid A* + Reeds-Shepp 경로로 인도를 우선해 다닙니다.</span></div>
-  <div class="card"><b>현장 확인</b><span>AprilTag로 실물 여부와 정확한 위치를 확인하고 GPS 오차를 보정합니다.</span></div>
+  <div class="card"><b>자동차식 주행</b><span>제자리 회전 없이, 최소 회전 반경 1.8 m 의 Hybrid A* + Reeds-Shepp 경로로 인도를 우선해 다닙니다.</span></div>
+  <div class="card"><b>현장 확인</b><span>AprilTag 로 실물 여부와 정확한 위치를 확인하고 GPS 오차를 보정합니다.</span></div>
   <div class="card"><b>로봇팔 적재·하역</b><span>후진해서 뒤 경사로와 로봇팔로 킥보드를 싣고(넘어졌으면 세워서), 일반 칸에는 뒤로 내리고 충전 거치대에는 앞으로 꽂습니다.</span></div>
-  <div class="card"><b>배터리·도킹</b><span>배터리 20%에서 스테이션(도크)으로 돌아가 충전하고, 80%가 되면 남은 일을 이어 갑니다.</span></div>
+  <div class="card"><b>배터리·도킹</b><span>배터리 20% 에서 도크로 돌아가 충전하고, 80% 가 되면 남은 일을 이어 갑니다.</span></div>
   <div class="card"><b>지표와 리플레이</b><span>시나리오 33개를 자동 실행하고 통과 여부와 브라우저 리플레이를 만듭니다.</span></div>
 </div>
 
 <h2 id="flow">서비스 흐름</h2>
-<p><b>요청 접수 → 우선순위 대기열 → 로봇 출동 → 카메라로 현장 확인 → 적재 → 구역별 하역·정렬 → 결과 보고</b>. 로봇 배터리가 20% 이하가 되면 스테이션으로 돌아가 80%까지 충전한 뒤 남은 일을 이어 갑니다.</p>
+<p><b>요청 접수 → 우선순위 대기열 → 로봇 출동 → 카메라로 현장 확인 → 적재 → 구역별 하역·정렬 → 결과 보고</b>. 로봇 배터리가 20% 이하가 되면 도크로 돌아가 80% 까지 충전한 뒤 남은 일을 이어 갑니다.</p>
 
 <table>
 <thead><tr><th>킥보드 상태</th><th>로봇이 하는 일</th></tr></thead>
@@ -264,7 +264,7 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 <tr><td>계단 위처럼 로봇이 갈 수 없음</td><td>경로를 찾지 못해 수거 실패. 요청을 "사람 확인 필요"(<code>NEEDS_HUMAN</code>)로 넘기고 관리자 알림</td></tr>
 </tbody>
 </table>
-<p>요청이 여러 건이면 사유(통행 방해 신고 &gt; 넘어짐 &gt; 고장 &gt; 불법 주차·신고 &gt; 정렬 불량 &gt; 배터리 부족), 기다린 시간, 거리를 함께 따져 순서를 정합니다. 자세한 규칙은 <a href="#/queue">대기열과 우선순위</a>와 <a href="#/destinations">킥보드 목적지 분류 정책</a>에 있습니다.</p>
+<p>요청이 여러 건이면 사유(통행 방해 신고 &gt; 넘어짐 &gt; 고장 &gt; 불법 주차·신고 &gt; 정렬 불량 &gt; 배터리 부족), 기다린 시간, 거리를 함께 따져 순서를 정합니다. 자세한 규칙은 <a href="#/queue">대기열과 우선순위</a> 와 <a href="#/destinations">킥보드 목적지 분류 정책</a> 에 있습니다.</p>
 
 <h2 id="operator">운영자가 쓰는 기능</h2>
 <p>업체 시스템은 아래 ROS 2 인터페이스로 로봇에 일을 맡기고 결과를 받습니다. 짧게 묻고 답하는 일은 서비스, 계속 흘러나오는 상태는 토픽, 오래 걸리고 중간 진행을 알려야 하는 일(수거, 도킹, 주행)은 액션입니다.</p>
@@ -301,15 +301,15 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 <h2 id="needs">도입할 때 업체가 준비할 것</h2>
 <ul>
 <li><b>킥보드 상태 데이터</b>: 킥보드마다 위치(GPS), 기울기, 배터리, 고장 코드, 거치 여부를 1초 간격으로 보냅니다 (<code>/scooter_states</code> 형식).</li>
-<li><b>신고 창구</b>: 앱 신고를 <code>/request_collection</code>으로 넘겨 줄 연결.</li>
+<li><b>신고 창구</b>: 앱 신고를 <code>/request_collection</code> 으로 넘겨 줄 연결.</li>
 <li><b>구역 정보</b>: 일반 주차구역과 충전 주차구역의 위치, 칸 수, 칸 방향.</li>
-<li><b>로봇 스테이션 자리</b>: 로봇이 대기하고 충전할 차고와 전원.</li>
+<li><b>도크 자리</b>: 로봇이 대기하고 충전할 차고와 전원.</li>
 <li><b>운영 지역 지도</b>: 건물, 보행로, 차도, 횡단보도. 로봇은 보행로를 우선해 다닙니다.</li>
-<li><b>알림 담당자</b>: <code>/admin_alerts</code>를 받아 처리할 사람이나 시스템.</li>
+<li><b>알림 담당자</b>: <code>/admin_alerts</code> 를 받아 처리할 사람이나 시스템.</li>
 </ul>
 
 <h2 id="scope">구현 범위</h2>
-<p>이 버전은 경북대학교 캠퍼스를 본뜬 시뮬레이션에서 사람이 개입하지 않고 요청 접수부터 충전까지 돌아가는 것을 검증했습니다. 판단과 제어는 실제로 구현했고, 실물이 필요한 센서와 장치는 시뮬레이션이 대신합니다. 노드와 인터페이스는 시뮬레이터와 분리되어 있어, 같은 코드를 Gazebo Harmonic과 가벼운 kinematic 모드(Gazebo 없이 계산만)에서 모두 실행할 수 있습니다.</p>
+<p>이 버전은 경북대학교 캠퍼스를 본뜬 시뮬레이션에서 사람이 개입하지 않고 요청 접수부터 충전까지 돌아가는 것을 검증했습니다. 판단과 제어는 실제로 구현했고, 실물이 필요한 센서와 장치는 시뮬레이션이 대신합니다. 노드와 인터페이스는 시뮬레이터와 분리되어 있어, 같은 코드를 Gazebo Harmonic 과 가벼운 kinematic 모드(Gazebo 없이 계산만)에서 모두 실행할 수 있습니다.</p>
 <table>
 <thead><tr><th>실제 구현</th><th>시뮬레이션이 대신하는 것</th></tr></thead>
 <tbody>
@@ -327,7 +327,7 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 <li>계단이나 높은 턱은 오를 수 없습니다. 그런 곳의 킥보드는 "사람 확인 필요"(<code>NEEDS_HUMAN</code>)로 관리자에게 넘깁니다.</li>
 <li>라이다와 카메라는 시뮬레이션 값으로 검증했고, 실제 센서로는 아직 시험하지 않았습니다.</li>
 <li>기본 도킹 방식(<code>snap</code>)은 시뮬레이터가 마지막 위치를 맞춰 줍니다. 도킹 정확도는 <code>precise</code> 방식으로 따로 측정합니다 (<a href="#/perception">인식과 도킹</a>).</li>
-<li>지금의 자동차식 주행으로 Gazebo에서 통과를 확인한 시나리오는 k04 · k06 · k07 · k08 · k19입니다 (2026-11-27, <code>docs/PLAN_CARLIKE_DRIVING.md</code>). 주행 방식은 <a href="#/navigation">주행과 경로 계획</a>에 있습니다.</li>
+<li>지금의 자동차식 주행으로 Gazebo 에서 통과를 확인한 시나리오는 k04 · k06 · k07 · k08 · k19입니다 (2026-11-27, <code>docs/PLAN_CARLIKE_DRIVING.md</code>). 주행 방식은 <a href="#/navigation">주행과 경로 계획</a> 에 있습니다.</li>
 </ul>
 
 <h2 id="readers">읽는 순서</h2>
@@ -340,13 +340,13 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 </table>
 
 <h2 id="repo">저장소</h2>
-<p>코드는 <a href="https://github.com/heechankim23/ROS_TermProject">github.com/heechankim23/ROS_TermProject</a>의 <code>main</code> 브랜치에 있습니다. 고칠 점은 이슈로 남겨 주시고, 코드를 고쳐 올리는 규칙은 저장소의 <code>CONTRIBUTING.md</code>를 따릅니다.</p>
+<p>코드는 <a href="https://github.com/heechankim23/ROS_TermProject">github.com/heechankim23/ROS_TermProject</a> 의 <code>main</code> 브랜치에 있습니다. 고칠 점은 이슈로 남겨 주시고, 코드를 고쳐 올리는 규칙은 저장소의 <code>CONTRIBUTING.md</code> 를 따릅니다.</p>
 
 <h2 id="env">동작 확인 환경</h2>
 <table>
 <thead><tr><th>항목</th><th>버전 / 내용</th></tr></thead>
 <tbody>
-<tr><td>OS</td><td>Ubuntu 22.04 (arm64 VM, x86 PC에서 확인)</td></tr>
+<tr><td>OS</td><td>Ubuntu 22.04 (arm64 VM, x86 PC 에서 확인)</td></tr>
 <tr><td>ROS</td><td>ROS 2 Humble</td></tr>
 <tr><td>시뮬레이터</td><td>Gazebo Harmonic (gz sim 8) + <code>ros_gz</code></td></tr>
 <tr><td>언어</td><td>Python (rclpy), 모든 노드 직접 구현</td></tr>
@@ -362,15 +362,15 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 <h2 id="prereq">필요한 프로그램 설치</h2>
 <ol class="steps">
 <li><b>ROS 2 Humble</b>
-공식 설치 안내(<a href="https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html">docs.ros.org</a>)대로 <code>ros-humble-desktop</code>을 설치하고, <code>~/.bashrc</code>에 아래 줄을 넣습니다.
+공식 설치 안내(<a href="https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html">docs.ros.org</a>)대로 <code>ros-humble-desktop</code> 을 설치하고, <code>~/.bashrc</code> 에 아래 줄을 넣습니다.
 <pre><code>echo "source /opt/ros/humble/setup.bash" &gt;&gt; ~/.bashrc</code></pre></li>
 <li><b>Gazebo Harmonic</b>
 <pre><code>sudo apt-get install curl lsb-release gnupg
 sudo curl https://packages.osrfoundation.org/gazebo.gpg --output /usr/share/keyrings/pkgs-osrf-archive-keyring.gpg
 echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/pkgs-osrf-archive-keyring.gpg] http://packages.osrfoundation.org/gazebo/ubuntu-stable $(lsb_release -cs) main" | sudo tee /etc/apt/sources.list.d/gazebo-stable.list &gt; /dev/null
 sudo apt-get update &amp;&amp; sudo apt-get install gz-harmonic</code></pre></li>
-<li><b>ros_gz (ROS 2와 Gazebo 연결)</b>
-Humble용 패키지는 Gazebo Harmonic을 지원하지 않아서 소스로 빌드합니다.
+<li><b>ros_gz (ROS 2 와 Gazebo 연결)</b>
+Humble용 패키지는 Gazebo Harmonic 을 지원하지 않아서 소스로 빌드합니다.
 <pre><code>mkdir -p ~/ros_gz_ws/src &amp;&amp; cd ~/ros_gz_ws/src
 git clone https://github.com/gazebosim/ros_gz.git -b humble
 cd ~/ros_gz_ws &amp;&amp; export GZ_VERSION=harmonic
@@ -396,7 +396,7 @@ cd ROS_TermProject</code></pre>
 <pre><code>source install/setup.bash</code></pre></li>
 </ol>
 
-<div class="adm warn"><b class="t">Python 코드를 고쳤으면 다시 빌드</b><p>이 환경에서는 <code>--symlink-install</code>이어도 Python 노드(<code>kickboard_robot</code>) 파일이 <code>install/</code>로 복사됩니다. 다시 빌드하지 않으면 고치기 전 코드가 실행됩니다. launch · YAML · SDF 파일은 링크라 빌드 없이 바로 반영됩니다.</p></div>
+<div class="adm warn"><b class="t">Python 코드를 고쳤으면 다시 빌드</b><p>이 환경에서는 <code>--symlink-install</code>이어도 Python 노드(<code>kickboard_robot</code>) 파일이 <code>install/</code> 로 복사됩니다. 다시 빌드하지 않으면 고치기 전 코드가 실행됩니다. launch · YAML · SDF 파일은 링크라 빌드 없이 바로 반영됩니다.</p></div>
 
 <h2 id="optional">선택 설치</h2>
 <p>해당 기능을 켤 때만 필요합니다.</p>
@@ -412,9 +412,9 @@ cd src/kickboard_robot &amp;&amp; python3 -m pytest -q test/ ; cd ../..</code></
 <thead><tr><th>증상</th><th>해결</th></tr></thead>
 <tbody>
 <tr><td><code>ros2: command not found</code></td><td>ROS 환경을 불러오지 않았습니다. <code>source /opt/ros/humble/setup.bash</code></td></tr>
-<tr><td><code>rosdep</code>가 초기화되지 않았다는 오류</td><td><code>sudo rosdep init &amp;&amp; rosdep update</code> 후 다시 실행</td></tr>
-<tr><td>ros_gz 빌드가 Gazebo 버전을 못 찾거나 다른 버전으로 빌드됨</td><td>같은 터미널에서 <code>export GZ_VERSION=harmonic</code>을 하고, <code>~/ros_gz_ws</code>의 <code>build</code> · <code>install</code> 폴더를 지운 뒤 다시 빌드</td></tr>
-<tr><td><code>Package 'kickboard_sim' not found</code></td><td>저장소 폴더에서 <code>source install/setup.bash</code>를 하지 않았습니다.</td></tr>
+<tr><td><code>rosdep</code> 가 초기화되지 않았다는 오류</td><td><code>sudo rosdep init &amp;&amp; rosdep update</code> 후 다시 실행</td></tr>
+<tr><td>ros_gz 빌드가 Gazebo 버전을 못 찾거나 다른 버전으로 빌드됨</td><td>같은 터미널에서 <code>export GZ_VERSION=harmonic</code> 을 하고, <code>~/ros_gz_ws</code> 의 <code>build</code> · <code>install</code> 폴더를 지운 뒤 다시 빌드</td></tr>
+<tr><td><code>Package 'kickboard_sim' not found</code></td><td>저장소 폴더에서 <code>source install/setup.bash</code> 를 하지 않았습니다.</td></tr>
 <tr><td><code>No module named 'cv2'</code> 같은 모듈 없음 오류</td><td>위 4단계의 Python 라이브러리를 설치합니다.</td></tr>
 <tr><td><code>./run_all_knu.sh: Permission denied</code></td><td><code>chmod +x run_all_knu.sh</code></td></tr>
 </tbody>
@@ -425,18 +425,27 @@ cd src/kickboard_robot &amp;&amp; python3 -m pytest -q test/ ; cd ../..</code></
 
 <article class="page" data-id="quickstart" data-group="시작하기" data-title="빠른 시작">
 <h1>빠른 시작</h1>
-<p class="lead">예제 시나리오 하나를 Gazebo에서 돌려 로봇이 킥보드 7대를 처리하는 모습을 보고, 수거 요청을 직접 보내 봅니다.</p>
+<p class="lead">예제 시나리오 하나를 Gazebo 에서 돌려 로봇이 킥보드 7대를 처리하는 모습을 보고, 수거 요청을 직접 보내 봅니다.</p>
 
 <ol class="steps">
 <li><b>환경 불러오기</b>
 <pre><code>source install/setup.bash</code></pre></li>
 <li><b>예제 시나리오 실행</b>
-k08은 복지관 주변에 상태가 다른 킥보드 7대가 있는 상황입니다: 바르게 세워진 2대, 넘어짐 1, 고장 1, 배터리 부족 1, 출입구 앞 불법 주차 1, 칸 밖에 비뚤게 1.
+k08 은 복지관 주변에 상태가 다른 킥보드 7대가 있는 상황입니다: 바르게 세워진 2대, 넘어짐 1, 고장 1, 배터리 부족 1, 출입구 앞 불법 주차 1, 칸 밖에 비뚤게 1.
 <pre><code>./run_all_knu.sh --gui --rtf 4 k08</code></pre>
-그 주변만 담은 작은 지도에서 4배속으로 돕니다. PC에 따라 끝까지 10~20분쯤 걸립니다.</li>
-<li><b>Gazebo에서 지켜보기</b>
-지도를 불러오고 십여 초 뒤 로봇이 스테이션에서 출발하고, 카메라가 로봇을 따라갑니다. 오른쪽 아래 <b>Kickboard status</b> 패널에서 <b>Echo</b>를 누르면 <code>[지금]</code> <code>[이유]</code> <code>[적재]</code> <code>[결과]</code> 줄이 1초마다 바뀝니다.
-<br>로봇은 바르게 선 2대는 건드리지 않고, 나머지 5대를 아래 순서로 처리하도록 설계되어 있습니다 (시나리오 k08의 예상 결과).
+그 주변만 담은 작은 지도에서 4배속으로 돕니다. PC 에 따라 끝까지 10~20분쯤 걸립니다.</li>
+<li><b>Gazebo 에서 지켜보기</b>
+지도를 불러오고 십여 초 뒤 로봇이 도크에서 출발하고, 카메라가 로봇을 따라갑니다. 오른쪽 아래 <b>Kickboard status</b> 패널에서 <b>Echo</b> 를 누르면 <code>[지금]</code> <code>[이유]</code> <code>[적재]</code> <code>[결과]</code> 줄이 1초마다 바뀝니다.
+
+<pre><code>robot NAVIGATING | bay 1/2 | battery 97%
+[지금] 킥보드로 이동 -> 킥보드 #5 (고장) 수거
+[적재] #3 -> 일반 주차구역 슬롯
+[결과] 정렬 완료 0대 | 대기 3건 | 실패·취소 0건
+#1 OK | 80% (parked)
+#3 IN BAY | 62% -> PARK
+#5 BROKEN | 58% | COLLECTING -> BROKEN SLOT</code></pre>
+<p style="font-size:13px;color:var(--muted)">패널 출력 예시 (값은 실행마다 다름). 첫 줄은 로봇 상태 · 적재 수 · 배터리, 아래는 킥보드마다 상태 | 배터리 | 대기열 상태 -&gt; 보낼 곳입니다.</p>
+로봇은 바르게 선 2대는 건드리지 않고, 나머지 5대를 아래 순서로 처리하도록 설계되어 있습니다 (시나리오 k08 의 예상 결과).
 <table>
 <thead><tr><th>순서</th><th>킥보드</th><th>보낼 곳</th></tr></thead>
 <tbody>
@@ -452,15 +461,15 @@ k08은 복지관 주변에 상태가 다른 킥보드 7대가 있는 상황입�
 실행 중에 새 터미널을 열고 환경을 불러온 뒤 보냅니다. 업체 시스템이 요청을 보낼 때와 같은 방식입니다.
 <pre><code>ros2 service call /request_collection kickboard_interfaces/srv/RequestCollection \
   "{scooter_id: '99', lat: 35.8904, lon: 128.6103, reason: 5}"</code></pre>
-응답에 <code>accepted: true</code>와 대기 순번(<code>queue_position</code>)이 오면 접수된 것입니다. ID 99는 지도에 실물이 없어서, 로봇이 가서 둘러본 뒤 "확인 실패"로 처리합니다. <code>reason</code> 코드는 <a href="#/queue/reasons">요청 사유</a> 표에 있습니다.</li>
+응답에 <code>accepted: true</code> 와 대기 순번(<code>queue_position</code>)이 오면 접수된 것입니다. ID 99 는 지도에 실물이 없어서, 로봇이 가서 둘러본 뒤 "확인 실패"로 처리합니다. <code>reason</code> 코드는 <a href="#/queue/reasons">요청 사유</a> 표에 있습니다.</li>
 <li><b>결과 보기</b>
-로봇이 스테이션으로 돌아와 대기하면 실행이 끝나고, 결과 요약과 리플레이가 만들어집니다.
+로봇이 도크로 돌아와 대기하면 실행이 끝나고, 결과 요약과 리플레이가 만들어집니다.
 <pre><code>cat "$(ls -td results/knu_*/ | head -1)summary.txt"
 xdg-open results/ops_replay.html</code></pre>
-요약의 k08 줄에 <code>통과</code>와 <code>7/7</code>이 나오면 7대 모두 예상대로 처리된 것입니다. 리플레이는 브라우저에서 로봇의 이동과 킥보드별 처리 결과를 최대 60배속으로 다시 보여 줍니다.</li>
+요약의 k08 줄에 <code>통과</code> 와 <code>7/7</code> 이 나오면 7대 모두 예상대로 처리된 것입니다. 리플레이는 브라우저에서 로봇의 이동과 킥보드별 처리 결과를 최대 60배속으로 다시 보여 줍니다.</li>
 </ol>
 
-<div class="adm"><b class="t">PC가 느리면</b><p>Gazebo 화면 없이 판단과 주행 계산만 빠르게 돌릴 수 있습니다. 동시에 돌릴 개수(<code>-j</code>)는 PC 사양에 맞춰 2~4로 정하세요.</p></div>
+<div class="adm"><b class="t">PC 가 느리면</b><p>Gazebo 화면 없이 판단과 주행 계산만 빠르게 돌릴 수 있습니다. 동시에 돌릴 개수(<code>-j</code>)는 PC 사양에 맞춰 2~4 로 정하세요.</p></div>
 <pre><code>./run_all_knu.sh --kinematic -j 2 --speed 3.0 k08 k13</code></pre>
 
 <h2 id="next">다음 단계</h2>
@@ -477,12 +486,12 @@ xdg-open results/ops_replay.html</code></pre>
 <table>
 <thead><tr><th>용어</th><th>뜻</th></tr></thead>
 <tbody>
-<tr><td>스테이션 (도크, 로봇 차고)</td><td>로봇이 대기하고 충전하는 차고. 셔터와 진입 경사로가 있습니다.</td></tr>
+<tr><td>도크 (로봇 스테이션, 로봇 차고)</td><td>로봇이 대기하고 충전하는 차고. 셔터와 진입 경사로가 있습니다.</td></tr>
 <tr><td>일반 주차구역</td><td>정상 킥보드를 세우는 바닥 칸 구역. 구역마다 일반 칸 8개와 고장 분류 칸 2개가 있습니다.</td></tr>
-<tr><td>칸 (슬롯)</td><td>킥보드 한 대를 세우는 자리. <code>P18-03</code>처럼 구역 이름과 번호로 부릅니다.</td></tr>
+<tr><td>칸 (슬롯)</td><td>킥보드 한 대를 세우는 자리. <code>P18-03</code> 처럼 구역 이름과 번호로 부릅니다.</td></tr>
 <tr><td>고장 분류 칸</td><td>고장 킥보드를 다른 킥보드와 반대 방향으로 세우는 칸. 관리자가 한눈에 구분할 수 있습니다.</td></tr>
 <tr><td>충전 주차구역</td><td>배터리가 부족한 킥보드를 꽂아 충전하는 구역. 캠퍼스 맵에는 <code>C2</code> · <code>C4</code> · <code>C5</code> · <code>C7</code> · <code>C8</code> 5곳이 있습니다.</td></tr>
-<tr><td>킥스팟 (충전 거치대, 충전 스탠드)</td><td>충전 주차구역에 놓인 4구 거치대. 킥보드 스템을 꽂으면 충전됩니다.</td></tr>
+<tr><td>충전 거치대 (킥스팟, 충전 스탠드)</td><td>충전 주차구역에 놓인 4구 거치대(킥스팟). 칸마다 킥보드 스템을 꽂으면 충전됩니다. 충전 주차구역 한 곳에 2대(8칸)가 있습니다.</td></tr>
 <tr><td>충전 대기</td><td>충전 칸이 모두 차서 일반 칸에 세워 둔 배터리 부족 킥보드. 관리자에게 알림이 갑니다.</td></tr>
 <tr><td>요청 사유</td><td>수거를 요청한 이유. 넘어짐, 불법 주차(구역 밖), 배터리 부족, 고장, 통행 방해 신고, 신고 접수, 정렬 불량 7가지입니다.</td></tr>
 <tr><td>대기열</td><td>처리를 기다리는 요청 목록. 사유, 기다린 시간, 거리로 점수를 매겨 순서를 정합니다.</td></tr>
@@ -490,6 +499,15 @@ xdg-open results/ops_replay.html</code></pre>
 <tr><td>시나리오</td><td>킥보드 배치와 돌발 상황을 정해 둔 시험 상황. <code>k00</code>~<code>k32</code> 33개가 있습니다.</td></tr>
 <tr><td>kinematic 모드</td><td>Gazebo 없이 로봇의 판단과 이동 계산만 돌리는 가벼운 실행 방식.</td></tr>
 <tr><td>리플레이</td><td>실행 기록을 브라우저에서 다시 재생하는 페이지 (<code>results/ops_replay.html</code>).</td></tr>
+<tr><td>미션 상태 (<code>IDLE</code> · <code>SELECTING</code> · <code>NAVIGATING</code> · <code>VERIFYING</code> · <code>LOADING</code> · <code>DROPPING</code> · <code>RETURNING</code> · <code>DOCKING</code> · <code>CHARGING</code> · <code>FAILED</code> · <code>NEEDS_HUMAN</code>)</td><td>로봇이 지금 하는 일. 대기 · 다음 할 일 고르기 · 킥보드로 이동 · 카메라 확인 · 적재 · 하역 · 복귀 · 도킹 · 충전 · 실패 처리 · 사람 확인 대기 순입니다 (<a href="#/state-machine">미션 상태 머신</a>).</td></tr>
+<tr><td>사람 확인 필요 (<code>NEEDS_HUMAN</code>)</td><td>로봇이 스스로 끝낼 수 없어 사람에게 넘긴 요청이나 로봇 상태. 길이 없는 킥보드, 가득 충전해도 다녀올 수 없는 킥보드, 도킹 반복 실패 등. 관리자 알림이 함께 나갑니다.</td></tr>
+<tr><td>비선점</td><td>수거를 시작하면 더 급한 요청이 와도 지금 대상을 끝까지 처리하는 방식. 다음 대상은 <code>SELECTING</code> 에서만 고릅니다.</td></tr>
+<tr><td>적재 자리 · 대기점</td><td>적재 자리는 킥보드 앞 2.07 m 에 킥보드와 같은 방향으로 서는 곳, 대기점은 그 앞 3.5 ~ 2.0 m 에서 직선 후진을 시작하는 곳입니다.</td></tr>
+<tr><td>접근 거리 (<code>approach_standoff</code>)</td><td>처음 킥보드로 갈 때 GPS 점에서 1.8 m 떨어진 곳을 목표로 잡는 거리.</td></tr>
+<tr><td>도킹 방식 <code>snap</code> · <code>precise</code></td><td><code>snap</code>(기본)은 도크 앞까지 주행한 뒤 시뮬레이터가 자리를 맞춰 주는 방식, <code>precise</code> 는 태그를 보며 직접 정밀 진입하는 방식입니다 (<a href="#/perception">인식과 도킹</a>).</td></tr>
+<tr><td>배속 (RTF)</td><td>시뮬레이션 시간이 실제 시간보다 몇 배 빠른지. <code>--rtf 4</code> 는 4배속입니다.</td></tr>
+<tr><td>작은 world (<code>map:=local</code>)</td><td>시나리오 주변만 잘라 만든 가벼운 맵(<code>knu_k08</code> 등). 도크도 시나리오 근처 길가로 옮겨져 있습니다.</td></tr>
+<tr><td>통신부 · 가공부</td><td>통신부는 노드의 토픽·서비스·액션 연결, 가공부는 ROS 를 모르는 계산 모듈(<code>*_logic.py</code> 등)입니다 (<a href="#/pipeline">통신부와 가공부</a>).</td></tr>
 </tbody>
 </table>
 </article>
@@ -514,7 +532,7 @@ xdg-open results/ops_replay.html</code></pre>
 <tbody>
 <tr><td><code>kickboard_interfaces</code></td><td><b>약속 문서.</b> 노드끼리 주고받는 데이터의 모양 정의.<br>msg 8 · srv 7 · action 5. 노드 사이의 계약 (11주차 동결)</td></tr>
 <tr><td><code>kickboard_robot</code></td><td><b>로봇의 두뇌.</b> 요청 접수부터 대기열, 미션 판단, 주행, 도킹, 배터리까지 로봇이 실제로 생각하고 움직이는 코드.<br>직접 구현한 rclpy 노드와 ROS 무관 가공 로직(<code>*_logic.py</code>)</td></tr>
-<tr><td><code>kickboard_sim</code></td><td><b>가상 세계.</b> 로봇이 돌아다닐 캠퍼스, 킥보드·로봇·스테이션 모델, 테스트 상황(시나리오)과 이를 한 번에 띄우는 launch 가 들어 있다.<br>world · 모델 · 맵 · 시나리오 · launch · 생성 스크립트</td></tr>
+<tr><td><code>kickboard_sim</code></td><td><b>가상 세계.</b> 로봇이 돌아다닐 캠퍼스, 킥보드·로봇·도크 모델, 테스트 상황(시나리오)과 이를 한 번에 띄우는 launch 가 들어 있다.<br>world · 모델 · 맵 · 시나리오 · launch · 생성 스크립트</td></tr>
 </tbody>
 </table>
 
@@ -572,7 +590,7 @@ xdg-open results/ops_replay.html</code></pre>
 <tr><td><code>collector</code></td><td><b>수거 담당.</b> 킥보드까지 가서 맞는지 확인하고, 뒤를 맞춰 대고 싣는 과정을 맡습니다.</td><td>CollectScooter: 이동 → 확인(3점 회전 탐색) → 후진 도킹 → 적재</td></tr>
 <tr><td><code>battery_manager</code></td><td><b>배터리 계기판.</b> 움직인 거리와 시간만큼 로봇 배터리를 깎고, 충전 중이면 올립니다. 진짜 배터리는 없습니다.</td><td>가상 배터리 (거리 × k1 + 시간 × k2)</td></tr>
 <tr><td><code>nav_bridge</code></td><td><b>운전기사.</b> 목적지를 받으면 길을 짜고, 장애물을 피해 바퀴를 움직입니다.</td><td>GoToPose ↔ 자체 주행(Hybrid A* + Reeds-Shepp, 노면 비용) 또는 Nav2</td></tr>
-<tr><td><code>dock_controller</code></td><td><b>주차 담당.</b> 충전 차고에 로봇을 정확히 넣습니다.</td><td>DockToCharger: 충전소 접근 → 도킹</td></tr>
+<tr><td><code>dock_controller</code></td><td><b>주차 담당.</b> 도크(충전 차고)에 로봇을 정확히 넣습니다.</td><td>DockToCharger: 도크 접근 → 도킹</td></tr>
 <tr><td><code>sim_lidar</code> <span class="tag sim">시뮬</span></td><td><b>가짜 라이다.</b> 지도와 킥보드 위치를 알고서, 라이다가 봤을 법한 거리 값을 만들어 줍니다.</td><td>지도 + 킥보드 정답 위치로 360빔 <code>/scan</code> 생성</td></tr>
 <tr><td><code>apriltag_adapter</code></td><td><b>통역사.</b> 진짜 카메라로 태그를 읽을 때, 그 결과를 이 시스템이 알아듣는 형식으로 바꿉니다.</td><td><code>perception:=apriltag</code> 일 때 검출 결과를 <code>/tag_detections</code> 로 변환</td></tr>
 <tr><td><code>sim_localizer</code> <span class="tag sim">시뮬</span></td><td><b>가짜 위치 추정.</b> 시뮬레이터가 아는 정답 위치로 "로봇이 지금 어디 있는지"를 바로잡습니다.</td><td>정답 위치로 map → odom 보정</td></tr>
@@ -597,14 +615,14 @@ xdg-open results/ops_replay.html</code></pre>
 <tr><td><code>rear_axle</code></td><td><code>base_footprint</code> 뒤 0.62 m 의 뒷바퀴 축. 자동차식 계획·추종의 기준점 (<a href="#/navigation">주행과 경로 계획</a>).</td></tr>
 </tbody>
 </table>
-<p>로봇, 킥보드, 충전소의 부품과 맡는 노드는 <a href="#/hardware">하드웨어 구성</a> 에 있습니다.</p>
+<p>로봇, 킥보드, 충전 거치대, 도크의 부품과 맡는 노드는 <a href="#/hardware">하드웨어 구성</a> 에 있습니다.</p>
 </article>
 
 <article class="page" data-id="hardware" data-group="개념" data-title="하드웨어 구성">
 <h1>하드웨어 구성</h1>
-<p class="lead">SCOOTOVER v19, 킥보드, 두 충전소의 부품과 기능, 맡는 ROS 2 노드를 정리했습니다.</p>
+<p class="lead">SCOOTOVER v19, 킥보드, 충전 거치대(킥스팟), 도크의 부품과 기능, 맡는 ROS 2 노드를 정리했습니다.</p>
 
-<p>아래 사진은 Blender 설계 모델(SCOOTOVER v19, G30 킥보드, 킥스팟 4구, 로봇 차고)을 렌더한 것입니다. 부품 사진은 설명하는 부품만 주황색(일부는 원래 색)으로 두고 나머지는 흐리게 처리했습니다.</p>
+<p>아래 사진은 Blender 설계 모델(SCOOTOVER v19, G30 킥보드, 킥스팟 4구, 도크)을 렌더한 것입니다. 부품 사진은 설명하는 부품만 주황색(일부는 원래 색)으로 두고 나머지는 흐리게 처리했습니다.</p>
 <div class="adm"><b class="t">ROS 2 노드 표시 읽는 법</b><p>그 부품의 데이터나 동작을 맡는 노드를 적었습니다. <b>전용 노드 없음</b>은 부품을 따로 제어하거나 읽는 노드가 <a href="#/architecture/nodes">노드 목록</a>에 없다는 뜻입니다. 노드는 시뮬레이션 기준이며, 실제 구동기 드라이버가 아닙니다.</p></div>
 
 <h2 id="hw-robot-view">SCOOTOVER v19 외관</h2>
@@ -637,16 +655,16 @@ xdg-open results/ops_replay.html</code></pre>
 <div class="part"><img src="img/hw/scooter_stand.jpg" alt="킥스탠드" loading="lazy"><div class="body"><b>킥스탠드</b><p>혼자 설 때 받치며, 운용 중에는 편 상태로 둡니다.</p><p class="node"><span>ROS 2</span><span class="none">전용 노드 없음</span> — 넘어짐은 <code>tilt_deg</code> &gt; 45° 로 판정</p></div></div>
 </div>
 
-<h2 id="hw-kickspot">킥보드 충전소 (킥스팟 4구)</h2>
+<h2 id="hw-kickspot">킥보드 충전 거치대 (킥스팟 4구)</h2>
 <p>사진은 4구 설계 모델입니다. 시뮬레이션 맵에서는 <b>충전 주차구역 5곳</b>에 4구 2대씩(8칸)을 놓습니다. <b>일반 주차구역 31곳</b>은 거치대 없이 바닥 칸(일반 8 + 고장 분류 2)입니다.</p>
-<figure><img src="img/hw/kickspot_full.jpg" alt="킥보드 3대가 꽂힌 상태, 4번 슬롯은 비어 있음" loading="lazy"><figcaption>킥보드 3대가 꽂힌 상태, 4번 슬롯은 비어 있음</figcaption></figure>
+<figure><img src="img/hw/kickspot_full.jpg" alt="킥보드 3대가 꽂힌 상태, 4번 칸은 비어 있음" loading="lazy"><figcaption>킥보드 3대가 꽂힌 상태, 4번 칸은 비어 있음</figcaption></figure>
 <div class="parts">
-<div class="part"><img src="img/hw/ks_post.jpg" alt="거치 기둥 4개" loading="lazy"><div class="body"><b>거치 기둥 4개</b><p>폭 26 cm, 높이 1.15 m. 꽂힌 스템과 나란하게 약 18° 기울었습니다.</p><p class="node"><span>ROS 2</span><code>mission_manager</code> 가 빈 슬롯 선택, <code>scooter_fleet_sim</code> 가 <code>/zone_occupancy</code> 발행</p></div></div>
+<div class="part"><img src="img/hw/ks_post.jpg" alt="거치 기둥 4개" loading="lazy"><div class="body"><b>거치 기둥 4개</b><p>폭 26 cm, 높이 1.15 m. 꽂힌 스템과 나란하게 약 18° 기울었습니다.</p><p class="node"><span>ROS 2</span><code>mission_manager</code> 가 빈 칸 선택, <code>scooter_fleet_sim</code> 가 <code>/zone_occupancy</code> 발행</p></div></div>
 <div class="part"><img src="img/hw/ks_holder.jpg" alt="U자 거치대" loading="lazy"><div class="body"><b>U자 거치대</b><p>스템을 양옆에서 감싸고 앞쪽 고무 스토퍼로 받칩니다.</p><p class="node"><span>ROS 2</span><code>scooter_fleet_sim</code> — <code>in_parking_zone</code> (바르게 꽂힘)</p></div></div>
 <div class="part"><img src="img/hw/ks_charger.jpg" alt="충전 채널과 송신 패드" loading="lazy"><div class="body"><b>충전 채널과 송신 패드</b><p>수신 패드와 2 mm 간격으로 마주 보며, 위에 충전 표시등이 있습니다.</p><p class="node"><span>ROS 2</span><span class="none">전용 노드 없음</span></p></div></div>
 </div>
 
-<h2 id="hw-station">로봇 스테이션 (도크)</h2>
+<h2 id="hw-station">도크 (로봇 스테이션)</h2>
 <div class="views">
 <figure><img src="img/hw/station_closed.jpg" alt="셔터 닫힘" loading="lazy"><figcaption>셔터 닫힘</figcaption></figure>
 <figure><img src="img/hw/station_open.jpg" alt="셔터 열림, 로봇 주차" loading="lazy"><figcaption>셔터 열림, 로봇 주차</figcaption></figure>
@@ -657,7 +675,7 @@ xdg-open results/ops_replay.html</code></pre>
 <div class="part"><img src="img/hw/st_marker.jpg" alt="AR 마커판" loading="lazy"><div class="body"><b>AR 마커판</b><p>뒷벽의 마커 4개로 도킹 자세를 맞춥니다.</p><p class="node"><span>ROS 2</span><code>sim_tag_detector</code> → <code>/tag_detections</code> → <code>dock_controller</code> (<code>precise</code> 모드)</p></div></div>
 </div>
 
-<div class="adm"><b class="t">모델은 생성물입니다</b><p>로봇 · 스테이션 · 거치대 모델은 Blender 내보내기 → <code>build_blender_models.py</code> 로 만듭니다. <code>model.sdf</code> 를 손으로 고치지 말고 생성기를 고치세요.</p></div>
+<div class="adm"><b class="t">모델은 생성물입니다</b><p>로봇 · 도크 · 거치대 모델은 Blender 내보내기 → <code>build_blender_models.py</code> 로 만듭니다. <code>model.sdf</code> 를 손으로 고치지 말고 생성기를 고치세요.</p></div>
 </article>
 
 <article class="page" data-id="state-machine" data-group="개념" data-title="미션 상태 머신">
@@ -732,8 +750,8 @@ xdg-open results/ops_replay.html</code></pre>
 <ul>
 <li>소모는 움직이는 상태에서만 셉니다. <code>IDLE</code> · <code>NEEDS_HUMAN</code> 은 변화 없음, <code>CHARGING</code> 에서만 충전. 계수는 맵마다 다릅니다 (기본 1.0 / 0.02, 경북대 0.02 / 0.01).</li>
 <li><b>복귀</b>: 배터리 ≤ <code>return_battery_pct</code>(20%) 이면 <code>SELECTING</code> 에서 복귀를 정합니다. 충전은 <code>charge_target_pct</code>(80%) 까지 (예측상 더 필요하면 그만큼).</li>
-<li><b>다녀올 수 있나</b> (<code>energy_check</code>): 대상을 고른 뒤 "가서 싣고 → 가장 가까운 충전소까지 가도 5% 가 남는가" 를 예측합니다. 모자라면 요청을 대기열에 돌려놓고(<code>REQUEUE</code>) 필요한 만큼 충전하고, 가득 충전해도 안 되면 <code>NEEDS_HUMAN</code> 으로 넘깁니다.</li>
-<li><b>가는 도중</b>: 접근·확인 중에도 "지금 바로 충전소로 가야 5% 를 지킬 수 있나" 를 계속 확인하고, 그렇다면 수거를 멈추고 복귀합니다.</li>
+<li><b>다녀올 수 있나</b> (<code>energy_check</code>): 대상을 고른 뒤 "가서 싣고 → 가장 가까운 도크까지 가도 5% 가 남는가" 를 예측합니다. 모자라면 요청을 대기열에 돌려놓고(<code>REQUEUE</code>) 필요한 만큼 충전하고, 가득 충전해도 안 되면 <code>NEEDS_HUMAN</code> 으로 넘깁니다.</li>
+<li><b>가는 도중</b>: 접근·확인 중에도 "지금 바로 도크로 가야 5% 를 지킬 수 있나" 를 계속 확인하고, 그렇다면 수거를 멈추고 복귀합니다.</li>
 <li>캠퍼스 판(<code>mission_manager_campus</code>)은 대상 선택을 따로 구현해 <b>고를 때의 예측</b>은 하지 않고 20% 기준으로 판단합니다. 가는 도중의 확인은 기본판과 같습니다.</li>
 </ul>
 <div class="adm"><b class="t">로봇 배터리와 킥보드 배터리</b><p>둘 다 기준이 20% 지만 다른 값입니다. 로봇 배터리는 <b>복귀</b>를, 킥보드 배터리(<code>/scooter_states</code>)는 <b>요청 사유(LOW_BATTERY)와 하역 목적지(충전 구역)</b>를 정합니다.</p></div>
@@ -755,6 +773,17 @@ xdg-open results/ops_replay.html</code></pre>
 </tbody>
 </table>
 <p>캠퍼스 맵은 <code>w_d = 1</code> 이라 점수 1점 = 1 m 로 읽힙니다. 사유 가중치 1 차이 = 100 m, 대기 1분 = 30 m 입니다.</p>
+<h3 id="example">계산 예시 (캠퍼스 맵)</h3>
+<p>로봇이 <code>SELECTING</code> 에 들어온 순간 대기 중인 요청이 3건이라고 합시다. 거리는 로봇 위치에서 주행 경로 길이입니다.</p>
+<table>
+<thead><tr><th>요청</th><th>사유 (R)</th><th>대기</th><th>거리</th><th>점수 = 100·R + 0.5·대기 − 1·거리</th></tr></thead>
+<tbody>
+<tr><td>A</td><td>넘어짐 (3.0)</td><td>120 s</td><td>300 m</td><td>300 + 60 − 300 = <b>60</b></td></tr>
+<tr><td>B</td><td>통행 방해 신고 (4.0)</td><td>0 s</td><td>450 m</td><td>400 + 0 − 450 = <b>−50</b></td></tr>
+<tr><td>C</td><td>배터리 부족 (1.0)</td><td>300 s</td><td>80 m</td><td>100 + 150 − 80 = <b>170</b></td></tr>
+</tbody>
+</table>
+<p>순서는 <b>C → A → B</b> 입니다. 사유 가중치가 가장 높은 B 도 450 m 떨어져 있어 뒤로 밀립니다. 사유 1단계 차이(100점)는 거리 100 m, 대기 1분(30점)은 거리 30 m 와 같으므로, B 가 가까워지거나 오래 기다리면 앞으로 올라옵니다. 점수는 고를 때마다 새로 계산합니다.</p>
 <div class="adm tip"><b class="t">왜 이렇게 했나</b><p>사유 순서대로만 처리하면 멀리 있는 급한 요청 하나 때문에 가까운 요청들이 계속 밀리고, 거리만 보면 먼 곳의 요청이 영영 선택되지 않습니다. 세 값을 한 점수로 묶고 대기 시간이 점수를 계속 올리게 해서(aging) 급한 것을 먼저 하되 오래 기다린 요청도 결국 선택되게 했습니다. 거리를 직선이 아닌 주행 경로 길이로 재는 것은 건물 하나를 사이에 둔 "가까운" 요청이 실제로는 멀기 때문입니다.</p></div>
 
 <h2 id="reasons">요청 사유</h2>
@@ -803,7 +832,7 @@ xdg-open results/ops_replay.html</code></pre>
 <p>킥보드 한 대마다 아래 조건을 <b>위에서부터 차례로</b> 확인하고, 처음 맞는 조건으로 목적지를 정합니다.</p>
 <ol>
 <li><b>고장 난 킥보드</b> → 일반 주차구역의 <b>고장 분류 칸</b> (구역마다 바닥 칸 2개)<br>다른 킥보드와 <b>반대 방향</b>으로 세워서, 관리자가 고장 난 킥보드를 한눈에 구분할 수 있게 합니다. 배터리가 부족해도 충전 구역에는 보내지 않습니다. 어차피 수리가 먼저라 충전 칸만 차지하기 때문입니다.</li>
-<li><b>고장은 아니지만 배터리가 20% 미만인 킥보드</b> → <b>충전 주차구역</b>의 스탠드에 꽂아 충전합니다.</li>
+<li><b>고장은 아니지만 배터리가 20% 미만인 킥보드</b> → <b>충전 주차구역</b>의 충전 거치대에 꽂아 충전합니다.</li>
 <li><b>그 외 정상 킥보드</b> → <b>일반 주차구역</b>의 빈 칸에 바르게 세웁니다.</li>
 </ol>
 <p>목적지 종류가 정해지면, 그 종류의 구역 중 <b>빈칸이 남아 있는 가장 가까운 곳</b>으로 갑니다.</p>
@@ -821,10 +850,10 @@ xdg-open results/ops_replay.html</code></pre>
 <thead><tr><th>상황</th><th>동작</th><th>시나리오</th></tr></thead>
 <tbody>
 <tr><td>가까운 충전 구역 만석</td><td>다음으로 가까운 빈 충전 구역</td><td>k13</td></tr>
-<tr><td>캠퍼스 전체 충전 칸 포화</td><td>일반 슬롯에 세우고 "충전 대기" 표시 + 관리자 알림</td><td>k14</td></tr>
+<tr><td>캠퍼스 전체 충전 칸 포화</td><td>일반 칸에 세우고 "충전 대기" 표시 + 관리자 알림</td><td>k14</td></tr>
 <tr><td>가까운 일반 구역 만석</td><td>다음 구역으로</td><td>k18</td></tr>
 <tr><td>고장 분류 칸 부족</td><td>다른 구역의 고장 칸</td><td>k19</td></tr>
-<tr><td>충전 스탠드 고장</td><td>그 칸은 제외</td><td>k22</td></tr>
+<tr><td>충전 거치대 칸 고장</td><td>그 칸은 제외</td><td>k22</td></tr>
 <tr><td>구역 일시 폐쇄</td><td>목적지 후보에서 뺌</td><td>k23</td></tr>
 </tbody>
 </table>
@@ -909,11 +938,11 @@ xdg-open results/ops_replay.html</code></pre>
 <table>
 <thead><tr><th><code>dock_mode</code></th><th>동작</th><th>쓰임</th></tr></thead>
 <tbody>
-<tr><td><code>snap</code> (기본)</td><td>충전소 앞까지 주행 → 도킹 자리로 들어간 뒤 시뮬레이터에서 자리 맞춤 (Gazebo <code>set_pose</code> / kinematic <code>/sim/set_robot_pose</code>). 항상 성공</td><td>시나리오 실행</td></tr>
+<tr><td><code>snap</code> (기본)</td><td>도크 앞까지 주행 → 도킹 자리로 들어간 뒤 시뮬레이터에서 자리 맞춤 (Gazebo <code>set_pose</code> / kinematic <code>/sim/set_robot_pose</code>). 항상 성공</td><td>시나리오 실행</td></tr>
 <tr><td><code>precise</code></td><td>pre-dock → 태그로 목표를 보정하며 도킹 직선을 따라 진입 (제자리 회전 없음, 어긋나면 뺐다가 다시)</td><td>정밀 도킹 시연 · 도킹 오차 측정</td></tr>
 </tbody>
 </table>
-<div class="adm tip"><b class="t">왜 이렇게 했나</b><p>시나리오의 목적은 요청 → 수거 → 하역 → 충전의 운영 흐름을 보는 것입니다. <code>snap</code> 은 충전소 앞 이동이 실패해도 도킹 자리로 옮겨 성공 처리하므로, 도킹 실패 때문에 미션 전체가 멈추지 않습니다. 도킹 자체의 성능은 <code>precise</code> 로 따로 봅니다.</p></div>
+<div class="adm tip"><b class="t">왜 이렇게 했나</b><p>시나리오의 목적은 요청 → 수거 → 하역 → 충전의 운영 흐름을 보는 것입니다. <code>snap</code> 은 도크 앞 이동이 실패해도 도킹 자리로 옮겨 성공 처리하므로, 도킹 실패 때문에 미션 전체가 멈추지 않습니다. 도킹 자체의 성능은 <code>precise</code> 로 따로 봅니다.</p></div>
 <div class="adm warn"><b class="t">지표 주의</b><p>snap 모드의 도킹 오차(거의 0)는 시뮬레이터가 맞춘 값입니다. 도킹 성능 지표는 <code>precise</code> 로 측정하세요 (목표 ≤ 5 cm, ≤ 5°).</p></div>
 </article>
 
@@ -951,6 +980,29 @@ xdg-open results/ops_replay.html</code></pre>
 </table>
 <div class="adm"><b class="t">아직 노드가 쓰지 않는 가공부</b><p><code>battery_logic</code> · <code>dock_logic</code> · <code>gateway_logic</code> · <code>lidar_logic</code> · <code>localizer_logic</code> · <code>tag_sim_logic</code> · <code>nav_logic</code> · <code>queue_book</code> 는 분리 제안으로 만든 모듈입니다. 단위 테스트와 벤치마크(<code>tools/bench_logic.py</code>)에서만 쓰고, 노드는 아직 같은 계산을 노드 안에서 합니다 (<code>docs/PIPELINE.md</code>).</p></div>
 
+</article>
+
+<article class="page" data-id="decisions" data-group="개념" data-title="설계 결정 모음">
+<h1>설계 결정 모음</h1>
+<p class="lead">왜 이런 구조와 방식을 골랐는지 한곳에 모았습니다. 자세한 설명은 각 줄의 페이지에 있습니다.</p>
+<table>
+<thead><tr><th>결정</th><th>이유</th><th>자세히</th></tr></thead>
+<tbody>
+<tr><td>Gazebo Classic 대신 <b>Gazebo Harmonic + ros_gz</b></td><td>개발 VM(arm64, Ubuntu 22.04)에 Gazebo Classic · <code>turtlebot3_gazebo</code> · <code>gazebo_ros_pkgs</code> 의 arm64 바이너리가 없습니다. 로봇은 SDF 모델로 직접 정의했고, 노드·인터페이스는 시뮬레이터와 무관해 다른 시뮬레이터로도 옮길 수 있습니다.</td><td><code>README.md</code></td></tr>
+<tr><td>시뮬 전용 노드를 따로 둠</td><td>로봇 코드는 센서·구동기를 토픽으로만 봅니다. 시뮬 노드(라이다·태그·위치 추정·팔·킥보드)만 실제 드라이버로 바꾸면 같은 로봇 코드가 돌아가고, Gazebo 와 kinematic 모드가 같은 노드를 씁니다.</td><td><a href="#/architecture">시스템 구조</a> · <a href="#/howto-real">실제 로봇으로 옮기기</a></td></tr>
+<tr><td>통신부는 단순하게, 계산은 가공부로</td><td>가공부는 ROS 를 import 하지 않아 ROS 없이 단위 테스트와 속도 측정을 할 수 있고, 역할별로 따로 고쳐도 노드 연결이 깨지지 않습니다.</td><td><a href="#/pipeline">통신부와 가공부</a></td></tr>
+<tr><td>대상 선택은 <code>SELECTING</code> 한 곳에서만 (비선점)</td><td>수거 도중 대상을 바꾸면 이미 달린 거리가 버려지고, 점수가 비슷한 요청 사이를 오가며 아무것도 못 끝낼 수 있습니다.</td><td><a href="#/state-machine">미션 상태 머신</a></td></tr>
+<tr><td>사유 · 대기 시간 · 거리를 한 점수로</td><td>사유 순서만 보면 먼 급한 요청 때문에 가까운 요청이 계속 밀리고, 거리만 보면 먼 요청이 영영 선택되지 않습니다. 대기 시간이 점수를 계속 올리게 해(aging) 오래 기다린 요청도 결국 선택되게 했습니다.</td><td><a href="#/queue">대기열과 우선순위</a></td></tr>
+<tr><td>거리는 직선이 아닌 주행 경로 길이</td><td>건물 하나를 사이에 둔 "가까운" 요청이 실제로는 멀기 때문입니다.</td><td><a href="#/queue">대기열과 우선순위</a></td></tr>
+<tr><td>고장 킥보드는 충전 칸에 보내지 않음</td><td>수리가 먼저라 충전 칸만 차지합니다. 반대 방향으로 세워 관리자가 한눈에 구분하게 합니다.</td><td><a href="#/destinations">킥보드 목적지 분류 정책</a></td></tr>
+<tr><td>GPS 위치로 간 뒤 카메라(AprilTag)로 다시 확인</td><td>킥보드·신고 위치는 GPS 라 수 m 틀릴 수 있습니다. 적재는 뒤 램프로 하므로 킥보드의 방향까지 알아야 하고, 면마다 다른 태그 ID 로 방향을 알아냅니다.</td><td><a href="#/perception">인식과 도킹</a></td></tr>
+<tr><td>Nav2 대신 자체 계획기 (Hybrid A* + Reeds-Shepp)</td><td>제자리 회전 없이 후진을 포함한 경로, 노면 비용(인도 우선), 수거 접근 자리 찾기가 필요했습니다. 2026-11-27 비교에서 OMPL 은 Python 바인딩이 없고, Nav2 Smac 은 노면 비용·수거 접근을 다시 붙여야 하고, TEB · Move Base Flex 는 이 VM 에서 바이너리를 찾지 못해 자체 코드를 골랐습니다. Nav2 는 <code>nav:=nav2</code> 선택지로 남아 있습니다.</td><td><a href="#/navigation">주행과 경로 계획</a> · <code>docs/PLAN_CARLIKE_DRIVING.md</code></td></tr>
+<tr><td>제자리 회전 금지 (자동차식)</td><td>로봇 차체가 뒷바퀴 축을 중심으로 도는 차량형입니다. 제자리 회전을 허용하면 실제 차체로 따라갈 수 없는 경로가 나옵니다.</td><td><a href="#/navigation">주행과 경로 계획</a></td></tr>
+<tr><td>차도는 금지가 아닌 "비싼 길"</td><td>차도에 넘어진 킥보드도 치워야 하고, 금지하면 갈 길이 아예 없어지는 곳이 생깁니다.</td><td><a href="#/navigation">주행과 경로 계획</a></td></tr>
+<tr><td>시나리오 실행의 기본 도킹은 <code>snap</code></td><td>시나리오의 목적은 요청 → 수거 → 하역 → 충전의 운영 흐름입니다. 도킹 실패로 미션 전체가 멈추지 않게 하고, 도킹 성능은 <code>precise</code> 로 따로 봅니다.</td><td><a href="#/perception">인식과 도킹</a></td></tr>
+<tr><td>시나리오 YAML · 맵 · 모델은 생성 스크립트로</td><td>장소 이름으로 적은 시나리오를 좌표로 바꾸면서 배치 실수(벽에 붙음, 도달 불가)를 생성 단계에서 잡습니다. 맵과 모델도 원본 하나에서 다시 만들 수 있게 했습니다.</td><td><a href="#/howto-scenario">시나리오 생성하기·수정하기</a></td></tr>
+</tbody>
+</table>
 </article>
 
 <!-- ===================================================== 튜토리얼 -->
@@ -1012,7 +1064,7 @@ xdg-open results/ops_replay.html</code></pre>
 <ol class="steps">
 <li><b>새 터미널에서 환경 불러오기</b>
 <pre><code>source install/setup.bash</code></pre></li>
-<li><b>운영 상황 한 줄 요약</b> — 지금 하는 일 · 어디로 · 왜 · 목적지 · 정렬 결과
+<li><b>운영 상황</b> — 지금 하는 일 · 어디로 · 왜 · 적재 · 정렬 결과 (JSON 문자열, 형식은 <a href="#/ref-topics/strings">문자열 토픽 형식</a>)
 <pre><code>ros2 topic echo /ops_status</code></pre></li>
 <li><b>로봇 상태</b> — 상태 · 배터리 · 적재 수 · 현재 대상
 <pre><code>ros2 topic echo /robot_status</code></pre>
@@ -1080,6 +1132,14 @@ ros2 param set /arm_loader time_scale 2.0</code></pre>
 </tbody>
 </table>
 
+<p>요약 파일은 시나리오마다 한 줄입니다. <b>통과</b>는 예상한 처리(목적지 · 구역 · 순서)와 실제 처리가 모든 킥보드에서 맞았다는 뜻이고, 하나라도 다르면 <b>부분</b>입니다.</p>
+<pre><code>시나리오   판정          킥보드  제목
+k08      통과       7/7    K08. 한 장소에 상태가 다른 킥보드 7대
+k13      통과       8/8    K13. 충전 주차구역 수용량 초과 (최대 5대)
+통과 2 / 기록 2</code></pre>
+<p style="font-size:13px;color:var(--muted)">형식 예시 (<code>check_knu_runs.py</code> 출력). 값은 실행마다 다릅니다.</p>
+<p>리플레이는 왼쪽 지도에 로봇 경로와 구역, 오른쪽에 지금 하는 일 · 정리 결과 · 이벤트 흐름을 보여 주고, 아래에서 ×1 ~ ×60 으로 재생합니다.</p>
+
 <h2 id="manual">수동</h2>
 <pre><code>python3 src/kickboard_sim/scripts/check_knu_runs.py      <span class="c"># 시나리오별 통과/부분</span>
 python3 src/kickboard_sim/scripts/build_ops_replay.py    <span class="c"># 리플레이 만들기</span>
@@ -1094,6 +1154,26 @@ xdg-open results/ops_replay.html</code></pre>
 수거 성공률, 최대/평균 대기 시간, 도킹 위치·방향 오차, GPS 오차 vs 카메라 보정 후 오차가 나옵니다.</li>
 </ol>
 <div class="adm warn"><b class="t">측정할 때는 하나만</b><p>VM 부하가 크면 rosbag 기록이 늦게 시작돼 앞부분 이벤트가 빠질 수 있습니다.</p></div>
+
+<h2 id="profile">처리 시간 측정</h2>
+<pre><code>python3 tools/bench_logic.py [이름 일부]                              <span class="c"># 가공부 함수 1회 비용 (ROS 없이)</span>
+KICKBOARD_PROFILE=1 ros2 launch kickboard_sim bringup.launch.py scenario:=k08 map:=local   <span class="c"># 노드 안 실제 처리 시간</span></code></pre>
+<ul>
+<li><code>KICKBOARD_PROFILE=1</code> 이면 각 노드가 <code>KICKBOARD_PROFILE_SEC</code>(기본 10)초마다 구간별 처리 시간을 로그로 남깁니다.</li>
+<li><code>KICKBOARD_PROFILE_DIR=경로</code> 를 함께 주면 노드가 끝날 때 <code>&lt;경로&gt;/&lt;노드&gt;.json</code> 에 누적 통계를 씁니다.</li>
+<li>가공부를 고쳤으면 고치기 전후의 <code>bench_logic.py</code> 결과를 커밋 메시지나 주간 정리에 남깁니다 (<code>CONTRIBUTING.md</code>).</li>
+</ul>
+
+<h2 id="published">저장소에 올려 둔 결과물</h2>
+<p>설치하지 않고 브라우저에서 바로 볼 수 있습니다. 처음 열 때 "One more step" 화면이 나오면 <b>Open the page</b> 를 누릅니다.</p>
+<table>
+<thead><tr><th>결과물</th><th>내용</th><th>기준</th></tr></thead>
+<tbody>
+<tr><td><a href="https://raw.githack.com/heechankim23/ROS_TermProject/main/docs/knu_results/campus_map_viewer.html">캠퍼스 지도</a></td><td>2D · 3D 지도, 일반 주차구역 31곳 · 충전 주차구역 5곳</td><td>현재 코드</td></tr>
+<tr><td><a href="https://raw.githack.com/heechankim23/ROS_TermProject/main/docs/knu_results/scenario_catalog.html">시나리오 목록</a></td><td>33개 시나리오의 상황 · 임무 · 예상 결과</td><td>현재 코드</td></tr>
+</tbody>
+</table>
+<div class="adm warn"><b class="t">리플레이는 직접 만들어 보세요</b><p>저장소의 <code>docs/knu_results/ops_replay.html</code> 과 <code>scenario_results.txt</code> 는 구역 배치 · 로봇 모델 · 주행 방식이 바뀌기 전(2026-11-23) 코드의 기록이라 여기에 싣지 않았습니다. 지금 코드의 리플레이는 <code>run_all_knu.sh</code> 를 돌리면 <code>results/ops_replay.html</code> 로 만들어집니다.</p></div>
 </article>
 
 <!-- ===================================================== How-to -->
@@ -1105,8 +1185,8 @@ xdg-open results/ops_replay.html</code></pre>
 <ol class="grp-list"></ol>
 </article>
 
-<article class="page" data-id="howto-scenario" data-group="How-to" data-title="시나리오 생성하기·수정하기·맵 생성하기">
-<h1>시나리오 생성하기·수정하기·맵 생성하기</h1>
+<article class="page" data-id="howto-scenario" data-group="How-to" data-title="시나리오 생성하기·수정하기">
+<h1>시나리오 생성하기·수정하기</h1>
 <p class="lead">원하는 시나리오의 YAML 파일이 생성되었는지 확인합니다. 경북대 시나리오 YAML 은 생성 스크립트가 만들므로, YAML 을 직접 고치지 말고 스크립트를 고칩니다. 실행하면 로봇이 시나리오대로 움직였는지 기록이 남으므로, 판단 과정을 실제 판단에 쓰인 데이터까지 함께 확인할 수 있습니다.</p>
 
 <h2 id="build">새로 만들기</h2>
@@ -1118,10 +1198,10 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <table><thead><tr><th>스크립트</th><th>하는 일</th></tr></thead><tbody>
 <tr><td><code>build_knu_scenarios.py</code></td><td>장소로 적힌 시나리오를 맵 좌표로 바꾸고 검사한 뒤 시나리오 YAML(<code>config/scenarios_knu/k*.yaml</code>) 생성</td></tr>
 <tr><td><code>build_scenario_worlds.py</code></td><td>시나리오 주변만 잘라 만든 작은 Gazebo world 생성 (<code>map:=local</code> 에서 씀)</td></tr>
-<tr><td><code>build_knu_campus.py</code></td><td>맵 전체(지도·world·맵 설정) 생성. 맵을 바꿀 때만 다시 실행</td></tr>
+<tr><td><code>build_knu_campus.py</code></td><td>맵 전체(지도·world·맵 설정) 생성. 맵을 바꿀 때만 다시 실행 (<a href="#/howto-newmap">다른 지역 맵 만들기</a>)</td></tr>
 <tr><td><code>check_env.py</code></td><td>맵·시나리오 배치 점검. 킥보드마다 로봇팔이 닿는 빈 자리와 거기까지 길이 있는지 확인</td></tr>
 </tbody></table>
-<p>시나리오 생성 스크립트(<code>build_knu_scenarios.py</code>)는 장소(건물 출입구, 보행로, 잔디, 슬롯)로 적힌 시나리오를 맵 좌표로 바꾸고 다음을 검사합니다: 캠퍼스 안 · 건물/물 위 아님 · 길 위·길가 킥보드는 벽·물·거치대에서 2.0 m 이상, 킥보드끼리 3.5 m 이상 (로봇이 맞춰 설 공간) · SCOOTOVER 충전 도크에서 킥보드 옆까지 도달 가능 · 적재 자리의 직선 후진 공간과 대기점까지의 Reeds-Shepp 경로 · 시나리오가 노리는 조건 성립.</p>
+<p>시나리오 생성 스크립트(<code>build_knu_scenarios.py</code>)는 장소(건물 출입구, 보행로, 잔디, 칸)로 적힌 시나리오를 맵 좌표로 바꾸고 다음을 검사합니다: 캠퍼스 안 · 건물/물 위 아님 · 길 위·길가 킥보드는 벽·물·거치대에서 2.0 m 이상, 킥보드끼리 3.5 m 이상 (로봇이 맞춰 설 공간) · SCOOTOVER 충전 도크에서 킥보드 옆까지 도달 가능 · 적재 자리의 직선 후진 공간과 대기점까지의 Reeds-Shepp 경로 · 시나리오가 노리는 조건 성립.</p>
 
 <h2 id="yaml">YAML 형식</h2>
 <div class="code-title">src/kickboard_sim/config/scenarios_knu/k04.yaml (발췌)</div>
@@ -1146,12 +1226,12 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <h3 id="fields">킥보드 필드</h3>
 <table><thead><tr><th>필드</th><th>뜻</th></tr></thead><tbody>
 <tr><td><code>x</code> <code>y</code> <code>tilt_deg</code> <code>battery_pct</code></td><td>위치·기울기·배터리 (tilt &gt; 45° = 넘어짐)</td></tr>
-<tr><td><code>yaw_deg</code></td><td>킥보드가 향하는 방향 (°, map 프레임). 0° = 동쪽(+x), 90° = 북쪽(+y), 반시계가 +. 생성된 YAML 은 −180° ~ 180° 로 적힘. 슬롯에 서 있으면 슬롯 방향</td></tr>
+<tr><td><code>yaw_deg</code></td><td>킥보드가 향하는 방향 (°, map 프레임). 0° = 동쪽(+x), 90° = 북쪽(+y), 반시계가 +. 생성된 YAML 은 −180° ~ 180° 로 적힘. 칸에 서 있으면 칸 방향</td></tr>
 <tr><td><code>model</code></td><td><code>false</code> 면 요청만 오고 실물 없음 (잘못된 요청·이미 치워진 킥보드 → 확인 실패 검증). 기본 <code>true</code></td></tr>
 <tr><td><code>spawn_at</code></td><td>등장 시각 (s)</td></tr>
 <tr><td><code>fault</code></td><td>고장 코드: brake · motor · throttle · lock · display · tire · stem</td></tr>
 <tr><td><code>silent</code></td><td>펌웨어가 요청하지 않음 (신고로만 요청이 들어옴)</td></tr>
-<tr><td><code>slot</code> / <code>charging</code> / <code>false_report</code></td><td>처음부터 슬롯에 바르게 서 있음 / 스탠드에서 충전 중 / 오신고. <b>노드는 이 필드를 읽지 않습니다</b> — 좌표가 슬롯·스탠드 위라 위치로 판정하고, 오신고는 실제로 정상 상태라 요청이 생기지 않습니다 (설명용)</td></tr>
+<tr><td><code>slot</code> / <code>charging</code> / <code>false_report</code></td><td>처음부터 칸에 바르게 서 있음 / 충전 거치대에서 충전 중 / 오신고. <b>노드는 이 필드를 읽지 않습니다</b> — 좌표가 칸·충전 거치대 위라 위치로 판정하고, 오신고는 실제로 정상 상태라 요청이 생기지 않습니다 (설명용)</td></tr>
 </tbody></table>
 
 <h3 id="events">이벤트</h3>
@@ -1161,8 +1241,8 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <tr><td><code>rent</code> · <code>return</code></td><td>누가 빌려 감 / 반납</td></tr>
 <tr><td><code>report</code></td><td>사용자 신고 {reason, gps_error_m, note}</td></tr>
 <tr><td><code>fault</code></td><td>고장 발생 {code, detect}. <code>detect: on_inspect</code> 면 로봇이 4 m(<code>reveal_dist_m</code>) 안에 와야 드러남</td></tr>
-<tr><td><code>park</code></td><td>사용자가 직접 주차구역 슬롯에 주차하여 요청 자동 취소</td></tr>
-<tr><td><code>stand_fault</code> · <code>zone_closed</code></td><td>충전 스탠드 고장 {slot} / 구역 일시 폐쇄 {zone, duration} (duration 기본 3600 s)</td></tr>
+<tr><td><code>park</code></td><td>사용자가 직접 주차구역 칸에 주차하여 요청 자동 취소</td></tr>
+<tr><td><code>stand_fault</code> · <code>zone_closed</code></td><td>충전 거치대 칸 고장 {slot} / 구역 일시 폐쇄 {zone, duration} (duration 기본 3600 s)</td></tr>
 <tr><td><code>gps_drift</code></td><td>반경 안 킥보드의 GPS 노이즈를 키움 {x, y, radius, sigma}</td></tr>
 <tr><td><code>robot_fault</code></td><td>로봇 고장 {part, trigger}. <code>trigger: second_load</code> 면 2번째 적재 때 로봇팔 고장 (<code>recover</code> 는 읽지 않음)</td></tr>
 <tr><td><code>obstacle</code> · <code>pedestrian</code> · <code>remove_obstacle</code></td><td>장애물 · 보행자 추가 / 제거</td></tr>
@@ -1186,12 +1266,188 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <li><b>기본 맵</b> (<code>kickboard_world</code>) — 아무것도 없어도 실행은 되도록</li>
 </ol>
 <p>그래서 평소에는 시나리오만 고르면 되고, 다른 맵이 필요할 때만 <code>map:=</code> 을 줍니다. <code>map:=local</code> 은 <code>build_scenario_worlds.py</code> 가 미리 생성해 둔 작은 world(<code>knu_&lt;시나리오&gt;</code>)로, 시나리오에 필요한 부분만 담습니다.</p>
-<div class="adm warn"><b class="t">지도 해상도 주의</b><p>0.25 m 지도에서는 차고 문기둥 같은 얇은 구조물을 얇게 그려야 합니다. 두껍게 그리면 도크 출발이나 경로가 막힙니다.</p></div>
+<h2 id="other-maps">다른 맵과 확장 프로필</h2>
+<p>지금 시나리오(k00~k32)는 경북대 맵만 씁니다. 아래 맵과 확장 프로필은 저장소에 남아 있지만, 이 문서의 검증 기록에는 들어 있지 않습니다.</p>
+<table><thead><tr><th>맵</th><th>내용</th><th>만드는 스크립트</th></tr></thead><tbody>
+<tr><td><code>knu_campus</code> · <code>knu_campus_flat</code></td><td>경북대 캠퍼스 전체 (지형 있음 · 평지). 시나리오의 기본 맵은 <code>knu_campus_flat</code></td><td><code>build_knu_campus.py</code></td></tr>
+<tr><td><code>knu_k00</code> ~ <code>knu_k32</code></td><td>시나리오별 작은 world (<code>map:=local</code>)</td><td><code>build_scenario_worlds.py</code></td></tr>
+<tr><td><code>street</code> · <code>street_cs</code></td><td>일반 도로 + 공영 주차장 / 도로 + 별도 킥보드 충전소 (<code>mission_variant: station</code> → <code>mission_manager_station</code>)</td><td><code>build_env.py</code></td></tr>
+<tr><td><code>street_extended</code> · <code>campus_extended</code></td><td>확장 프로필용 맵</td><td><code>build_extended_env.py</code></td></tr>
+<tr><td><code>kickboard_world</code></td><td>기본 맵 (실내 10 × 8 m)</td><td><code>generate_map.py</code> (지도만)</td></tr>
+</tbody></table>
+<p><b>확장 프로필</b>은 별도 launch(<code>extended.launch.py</code>), 노드(<code>extended_*.py</code>), 시나리오(<code>config/scenarios_extended/</code> 의 s10~s19: 파손 킥보드, 야간 수거, 보행자 회피, GPS 음영, 과적, 도킹 실패, 미끄러운 노면, 이동 중 취소 등)로 이루어진 묶음입니다. 기본값이 Gazebo + Nav2 이고, 수거·주행 클래스가 따로라 자동차식 주행 변경이 들어가 있지 않습니다 (제자리 회전을 씀).</p>
+<pre><code>src/kickboard_sim/scripts/run_extended.sh s10_damaged_kickboard     <span class="c"># s10~s19 만 있음 (s1~s9 는 오류로 멈춤)</span></code></pre>
+
+<div class="adm warn"><b class="t">지도 해상도 주의</b><p>0.25 m 지도에서는 도크 문기둥 같은 얇은 구조물을 얇게 그려야 합니다. 두껍게 그리면 도크 출발이나 경로가 막힙니다.</p></div>
+</article>
+
+<article class="page" data-id="howto-weights" data-group="How-to" data-title="대기열 가중치 바꾸기">
+<h1>대기열 가중치 바꾸기</h1>
+<p class="lead">사유 · 대기 시간 · 거리 중 무엇을 더 중요하게 볼지 바꿉니다. 점수식은 <a href="#/queue/score">대기열과 우선순위</a>에 있습니다.</p>
+
+<h2 id="runtime">실행 중에 잠깐 바꾸기</h2>
+<p>다시 띄우면 원래 값으로 돌아갑니다. 음수 값은 "변경 안 함"입니다.</p>
+<pre><code>ros2 service call /set_config kickboard_interfaces/srv/SetConfig \
+  "{return_battery_pct: -1.0, capacity: -1, w_r: -1.0, w_t: 1.0, w_d: -1.0}"     <span class="c"># 대기 시간 비중만 2배</span>
+ros2 param set /queue_manager w_t 1.0                                         <span class="c"># 같은 일을 param set 으로</span></code></pre>
+<p>바뀐 결과는 대기열 점수로 바로 확인합니다. 점수는 로봇이 다음 대상을 고를 때 다시 계산됩니다.</p>
+<pre><code>ros2 service call /get_queue kickboard_interfaces/srv/GetQueue     <span class="c"># 항목마다 reason · wait_sec · score</span></code></pre>
+
+<h2 id="permanent">맵 기본값으로 바꾸기</h2>
+<p>가중치는 맵 설정의 <code>params.queue_manager</code> 가 <code>robot_params.yaml</code> 기본값을 덮어씁니다. 경북대 맵 설정 파일은 생성물이므로 <b>생성 스크립트를 고친 뒤 다시 만듭니다</b>.</p>
+<ol class="steps">
+<li><b>생성 스크립트의 값 고치기</b>
+<code>src/kickboard_sim/scripts/build_knu_campus.py</code> 의 <code>params:</code> 블록에서 <code>queue_manager</code> 의 <code>w_r</code> · <code>w_t</code> · <code>w_d</code> · <code>d_max</code> 를 고칩니다.</li>
+<li><b>맵 설정 다시 만들기</b>
+<pre><code>python3 src/kickboard_sim/scripts/build_knu_campus.py       <span class="c"># config/maps/knu_campus(_flat).yaml</span>
+python3 src/kickboard_sim/scripts/build_scenario_worlds.py  <span class="c"># config/maps/knu_k*.yaml (map:=local 용, 위 파일을 복사)</span></code></pre></li>
+<li><b>시나리오로 확인</b>
+<pre><code>./run_all_knu.sh --kinematic -j 2 k16 k31     <span class="c"># 요청이 많은 시나리오</span></code></pre></li>
+</ol>
+<div class="adm"><b class="t">시험만 할 때</b><p><code>config/maps/knu_k08.yaml</code> 처럼 맵 설정 파일을 직접 고쳐도 바로 반영됩니다 (YAML 은 링크 설치). 다만 생성 스크립트를 다시 돌리면 덮어써집니다.</p></div>
+
+<h2 id="tips">고를 때 볼 것</h2>
+<ul>
+<li><code>w_d = 1</code> 로 두면 점수 1점 = 거리 1 m 로 읽혀 비교가 쉽습니다. 지금 캠퍼스 값은 사유 1단계 = 100 m, 대기 1분 = 30 m 입니다.</li>
+<li>기아 방지 상한은 <code>t_max = (w_r · ΔR_max + w_d · d_max) / w_t</code> 로 바뀝니다. <code>w_t</code> 를 줄이면 오래 기다린 요청이 앞으로 오기까지 더 오래 걸립니다. <code>d_max</code> 는 이 상한을 계산해 <code>queue_manager</code> 시작 로그에 찍는 데만 쓰고 점수에는 들어가지 않습니다. 맵 기본값을 바꾸고 다시 띄우면 로그에 새 상한이 나옵니다.</li>
+<li>사유별 R 값(<code>REASON_WEIGHT</code>)은 <code>queue_logic.py</code> 에 있습니다. 고치면 <code>colcon build</code> 가 필요합니다.</li>
+</ul>
+</article>
+
+<article class="page" data-id="howto-zones" data-group="How-to" data-title="주차·충전 구역 추가하기">
+<h1>주차·충전 구역 추가하기</h1>
+<p class="lead">경북대 맵의 구역은 <code>build_knu_campus.py</code> 가 원본 데이터에서 만듭니다. 맵 설정 파일을 손으로 고치지 말고 원본이나 스크립트를 고칩니다.</p>
+
+<h2 id="how">구역이 만들어지는 방식</h2>
+<ul>
+<li><b>원본</b>: <code>maps/knu_campus_src/parking_zones_image.json</code> 의 <code>zones</code> (킥보드 앱 "주차 가능 구역" 캡처를 지도에 맞춘 다각형 38곳, 위경도).</li>
+<li><b>충전 주차구역</b>: 스크립트의 <code>CHARGING_SITES</code> 목록(이름 · 설명 · 기준 건물이나 장소)마다 45 m 안의 원본 구역을 하나 배정하고 거치대 자리(8칸)를 찾습니다. 맞는 원본 구역이 없으면 거치대 둘레 3 m 를 새 구역으로 만듭니다.</li>
+<li><b>일반 주차구역</b>: 나머지 원본 구역을 북 → 남 순서로 <code>P01</code>, <code>P02</code>, … 로 이름 붙이고, 구역마다 바닥 칸 10개(일반 8 + 고장 분류 2, 간격 0.7 m)를 놓습니다.</li>
+<li><b>손으로 고친 것</b>: <code>DELETED_ZONES</code>(뺀 구역), <code>GENERAL_FROM_CHARGING</code>(충전 후보 → 일반 구역)으로 마지막에 정리합니다.</li>
+</ul>
+
+<h2 id="steps">추가하는 순서</h2>
+<ol class="steps">
+<li><b>구역 넣기</b>
+일반 주차구역은 <code>parking_zones_image.json</code> 의 <code>zones</code> 에 다각형(<code>lonlat</code>)을 추가하고, 충전 주차구역은 <code>CHARGING_SITES</code> 에 한 줄 추가합니다.</li>
+<li><b>맵 다시 만들기</b>
+<pre><code>python3 src/kickboard_sim/scripts/build_knu_campus.py</code></pre>
+출력의 <code>! … 거치대 자리를 찾지 못함</code> 줄을 확인합니다. 가까운 길가에 거치대를 놓을 자리가 없다는 뜻입니다.</li>
+<li><b>점검</b>
+<pre><code>python3 src/kickboard_sim/scripts/check_env.py knu_campus_flat     <span class="c"># 구역마다 로봇이 설 자리 · 도크에서 가는 길</span></code></pre></li>
+<li><b>시나리오와 작은 world 다시 만들기</b>
+<pre><code>python3 src/kickboard_sim/scripts/build_knu_scenarios.py
+python3 src/kickboard_sim/scripts/build_scenario_worlds.py
+colcon build --packages-select kickboard_sim &amp;&amp; source install/setup.bash</code></pre></li>
+</ol>
+<div class="adm warn"><b class="t">구역 번호가 바뀔 수 있음</b><p>일반 주차구역 번호는 위치 순서로 매기므로, 중간에 구역을 넣으면 뒤 번호가 밀립니다. 시나리오의 예상 결과(<code>expected</code> 의 <code>zone</code>)가 구역 이름을 쓰므로, 다시 만든 뒤 <a href="#/ref-scenarios">시나리오 목록</a>과 실행 결과로 확인하세요.</p></div>
+</article>
+
+<article class="page" data-id="howto-newmap" data-group="How-to" data-title="다른 지역 맵 만들기">
+<h1>다른 지역 맵 만들기</h1>
+<p class="lead">경북대 맵 생성기(<code>build_knu_campus.py</code>)를 다른 지역에 쓰는 방법입니다. 생성기는 경북대에 맞춰 쓴 코드라 원본 파일 교체와 상수 수정이 함께 필요합니다.</p>
+
+<h2 id="inputs">필요한 원본 (<code>maps/knu_campus_src/</code> 와 같은 형식)</h2>
+<table><thead><tr><th>파일</th><th>내용</th></tr></thead><tbody>
+<tr><td><code>campus_osm.json</code></td><td>OSM 에서 뽑은 지역 경계 · 건물(번호) · 도로/보행로/계단 · 출입문</td></tr>
+<tr><td><code>osm_extra.json</code></td><td>물 · 녹지 · 운동장 · 차량 주차장</td></tr>
+<tr><td><code>parking_zones_image.json</code></td><td>킥보드 주차 가능 구역 다각형 (위경도)</td></tr>
+<tr><td><code>dem_srtm30.json</code></td><td>고도 격자 (지형). 평지만 쓸 거면 <code>_flat</code> 맵을 씁니다</td></tr>
+</tbody></table>
+
+<h2 id="steps">순서</h2>
+<ol class="steps">
+<li><b>스크립트 복사</b>
+<code>build_knu_campus.py</code> 를 새 이름으로 복사하고 <code>SRC</code>(원본 폴더) · <code>NAME</code>(맵 이름)을 바꿉니다.</li>
+<li><b>지역 상수 바꾸기</b>
+<ul>
+<li><code>LON0</code>, <code>LAT0</code>: map 원점의 경도·위도 (지역 가운데쯤)</li>
+<li><code>GUIDE</code> · <code>ZONES</code>: 건물 번호와 이름, 구역 색 (경북대 안내판 기준)</li>
+<li><code>CHARGING_SITES</code>: 충전 주차구역 후보</li>
+<li><code>ROBOT_DOCK_ANCHOR</code>: 도크를 놓을 기준 건물</li>
+<li><code>DELETED_ZONES</code> · <code>GENERAL_FROM_CHARGING</code>: 경북대 전용 정리 → 비웁니다</li>
+<li><code>params:</code> 블록: <code>request_gateway.max_range_m</code>(원점에서 서비스 지역 끝까지), <code>queue_manager.d_max</code> 등 지역 크기에 맞는 값</li>
+</ul></li>
+<li><b>만들고 점검하기</b>
+<pre><code>python3 src/kickboard_sim/scripts/&lt;새 스크립트&gt;.py
+python3 src/kickboard_sim/scripts/check_env.py &lt;새 맵&gt;_flat
+colcon build --packages-select kickboard_sim &amp;&amp; source install/setup.bash
+ros2 launch kickboard_sim bringup.launch.py scenario:=&lt;시나리오&gt; map:=&lt;새 맵&gt;_flat</code></pre></li>
+<li><b>시나리오 만들기</b>
+<code>build_knu_scenarios.py</code> 는 경북대 장소 이름으로 시나리오를 적습니다. 새 지역용으로 복사해 장소를 바꾸거나, <a href="#/howto-scenario/yaml">YAML 형식</a>대로 좌표를 직접 적습니다.</li>
+</ol>
+<div class="adm"><b class="t">맵 하나의 구성</b><p>맵 하나 = world SDF(<code>worlds/</code>) + 주행 지도 · 라이다용 지도(<code>maps/</code>) + 맵 설정(<code>config/maps/</code>). 생성기가 셋을 함께 만들고, launch 는 이름으로 찾습니다 (<code>launch/map_utils.py</code>). 같은 맵으로 Gazebo 없이 돌리려면 <code>sim:=kinematic</code>.</p></div>
+</article>
+
+<article class="page" data-id="howto-real" data-group="How-to" data-title="실제 로봇으로 옮기기">
+<h1>실제 로봇으로 옮기기</h1>
+<p class="lead">로봇 코드는 센서·구동기를 토픽과 액션으로만 봅니다. 아래 시뮬 부분을 같은 인터페이스를 내는 실제 드라이버로 바꾸면 됩니다. 실제 하드웨어로는 아직 시험하지 않았습니다.</p>
+
+<h2 id="replace">바꿀 부분</h2>
+<table><thead><tr><th>지금 (시뮬)</th><th>실제로 바꿀 것</th><th>맞춰야 할 인터페이스</th></tr></thead><tbody>
+<tr><td>Gazebo 차체 / <code>fake_base</code></td><td>구동 드라이버</td><td><code>/cmd_vel</code>(Twist) 받기, <code>/odom</code>(Odometry)와 TF <code>odom → base_footprint</code> 내기. 뒷바퀴 축 중심 회전, 최소 회전 반경 1.8 m 를 지킬 수 있어야 함</td></tr>
+<tr><td><code>sim_lidar</code></td><td>라이다 드라이버</td><td><code>/scan</code>(LaserScan), 프레임 <code>base_scan</code></td></tr>
+<tr><td><code>sim_tag_detector</code></td><td>카메라 + <code>apriltag_ros</code> + <code>apriltag_adapter</code> (<code>perception:=apriltag</code>)</td><td><code>/tag_detections</code>(TagDetectionArray, <code>map</code> 기준). 킥보드 면마다 tag36h11 태그, ID = <code>base + 150 × face</code></td></tr>
+<tr><td><code>sim_localizer</code></td><td>위치 추정 (GPS · 오도메트리 융합 등)</td><td>TF <code>map → odom</code>. <code>map</code> 은 맵 설정 <code>gps_origin</code> 기준 동·북 미터 좌표</td></tr>
+<tr><td><code>arm_loader</code></td><td>로봇팔 · 램프 · 셔틀 제어</td><td>액션 <code>/arm_loader/load</code>(LoadScooter) · <code>/arm_loader/unload</code>(UnloadScooter). 서버가 없으면 <code>collector</code> 는 몇 초 멈추는 것으로 대신하므로 실제로는 싣지 않습니다</td></tr>
+<tr><td><code>battery_manager</code></td><td>배터리 관리 장치(BMS) 값을 내는 노드</td><td><code>/battery_pct</code>(Float32) · <code>/battery_low</code>(Bool)</td></tr>
+<tr><td><code>scooter_fleet_sim</code></td><td>업체 서버 · 킥보드 펌웨어 연동, 거치대 센서, 운영 시스템</td><td><code>/scooter_states</code>(킥보드마다 1 Hz), <code>/request_collection</code> 호출, <code>/zone_occupancy</code>(JSON), <code>/sim/campus_events</code>(충전 거치대 칸 고장 · 구역 폐쇄 · 로봇 고장 알림)</td></tr>
+<tr><td><code>dock_controller</code> 의 <code>snap</code> 모드</td><td><code>dock_mode: precise</code></td><td><code>snap</code> 은 시뮬레이터가 자리를 맞추는 방식(<code>/sim/set_robot_pose</code>)이라 실물에서는 쓸 수 없습니다. 도크 뒷벽 마커 필요</td></tr>
+</tbody></table>
+<p>시뮬 전용 화면(<code>status_panel</code>)은 빼고, <code>ops_monitor</code> 는 남겨도 됩니다. 다만 <code>ops_monitor</code> 는 킥보드의 실제 위치를 <code>/sim/scooter_truth</code> 에서 받으므로, 이것이 없으면 수거 대상 위치는 대기열의 GPS 변환 위치로 나오고 상태별 집계(<code>summary.counts</code>)에서는 바닥의 킥보드가 빠집니다.</p>
+
+<h2 id="apriltag">실제 카메라로 태그 읽기</h2>
+<ol class="steps">
+<li>킥보드 면마다, 도크 뒷벽에 tag36h11 태그를 붙입니다 (시뮬 모델에는 실제 태그 무늬가 없습니다).</li>
+<li><code>apriltag_adapter</code> 의 <code>normal_axis_sign</code> 을 실제 태그 프레임 방향에 맞춥니다 (+1: 태그 z 축이 바깥쪽). 아직 확인하지 않은 값입니다.</li>
+<li><code>sudo apt install ros-humble-apriltag-ros</code> 후 <code>perception:=apriltag</code> 로 실행합니다.</li>
+</ol>
+
+<h2 id="nav2">Nav2 로 주행하기</h2>
+<p><code>nav:=nav2</code> 를 주면 <code>nav_bridge</code> 가 <code>GoToPose</code> 를 Nav2 <code>NavigateToPose</code> 로 넘깁니다. <code>ros-humble-navigation2</code> · <code>ros-humble-nav2-bringup</code> 이 필요하고, 설정은 <code>config/nav2_params.yaml</code> 입니다. 자동차식 제약, 인도 우선 노면 비용, 수거 접근 자리 찾기는 자체 계획기(<code>nav:=simple</code>, 기본) 기준으로 만들었고, 이 문서의 검증 기록도 모두 기본값으로 돌린 것입니다.</p>
+</article>
+
+<article class="page" data-id="howto-contrib" data-group="How-to" data-title="개발에 참여하기">
+<h1>개발에 참여하기</h1>
+<p class="lead">코드를 고쳐 올릴 때의 규칙입니다. 기준 문서는 저장소의 <code>README.md</code> 9장과 <code>CONTRIBUTING.md</code> 입니다.</p>
+
+<h2 id="where">어디를 고치나</h2>
+<ul>
+<li>노드 파일(<code>*.py</code> 노드)은 <b>통신부</b>, 계산 모듈(<code>*_logic.py</code>, <code>kinematic_planner.py</code>, <code>queue_logic.py</code> 등)은 <b>가공부</b>입니다. 개선은 되도록 가공부에서 합니다 (<a href="#/pipeline">통신부와 가공부</a>).</li>
+<li>가공부에는 <code>rclpy</code> · 메시지 타입을 import 하지 않습니다. 입력·출력은 파이썬 값(float, tuple, list, dataclass)으로 해서 ROS 없이 테스트와 측정을 할 수 있게 합니다.</li>
+<li>가공부 함수의 입력·출력 형태를 바꾸면 그 함수를 부르는 노드도 같은 변경에서 고칩니다.</li>
+<li>새 파라미터는 <code>src/kickboard_sim/config/robot_params.yaml</code> 에 기본값과 한 줄 설명을 같이 넣습니다.</li>
+</ul>
+
+<h2 id="interface">통신부 변경</h2>
+<p>토픽·서비스·액션·노드 이름 추가/변경, <code>kickboard_interfaces</code> 메시지 수정, 발행 주기 변경은 다른 역할의 노드를 깨뜨릴 수 있습니다. 팀에 미리 알리고, msg·srv·action 변경은 기술 리드를 거칩니다.</p>
+
+<h2 id="tests">테스트</h2>
+<ul>
+<li>단위 테스트는 <code>src/kickboard_robot/test/</code> 에 있고 pytest 로 돕니다. 가공부를 고치거나 새로 만들면 같은 폴더에 <code>test_&lt;모듈&gt;.py</code> 를 추가합니다.</li>
+<li>ROS 패키지가 필요한 테스트는 rclpy 가 없는 환경에서 실패 대신 <code>skipped</code> 로 건너뜁니다.</li>
+</ul>
+
+<h2 id="before-push">올리기 전에 돌릴 것</h2>
+<pre><code>colcon build --symlink-install &amp;&amp; source install/setup.bash
+cd src/kickboard_robot &amp;&amp; python3 -m pytest -q test/ &amp;&amp; cd -
+python3 tools/bench_logic.py                      <span class="c"># 가공부를 고쳤으면 전후 비교</span>
+./run_all_knu.sh --kinematic k03 k04 k07          <span class="c"># 빠른 확인 (CI 와 같은 3개)</span>
+./run_all_knu.sh --gui --rtf 4                    <span class="c"># 전체 (Gazebo, k00~k32)</span></code></pre>
+<p>CI(<code>.github/workflows/ci.yml</code>)는 빌드 → 단위 테스트 → 벤치마크 → kinematic 시나리오 3개(k03, k04, k07)를 돕니다. 2026-11-25 부터 자동 실행은 꺼져 있어, 필요하면 저장소 Actions 탭에서 직접 실행합니다. Gazebo 시나리오는 CI 에서 돌리지 않으니 각자 PC 에서 확인합니다.</p>
+
+<h2 id="git">브랜치</h2>
+<ul>
+<li>각자 자기 브랜치(<code>role_A</code> ~ <code>role_E</code>)에서 작업하고, <code>main</code> 은 관리자가 합칩니다.</li>
+<li>합친 뒤에는 <code>git pull origin main</code> 으로 받아서 다음 작업을 시작합니다. 예전 <code>main</code> 위에서 고치면 옛 수치·코드가 섞입니다.</li>
+<li>커밋 메시지에는 무엇을 바꿨는지 적고, 가공부 최적화는 전후 수치(<code>bench_logic</code>, 시나리오 요약)를 함께 남깁니다.</li>
+<li><code>build/</code> · <code>install/</code> · <code>log/</code> · <code>bags/</code> · <code>results/</code> 가 커밋에 들어가지 않는지 <code>git status</code> 로 확인합니다.</li>
+</ul>
 </article>
 
 <article class="page" data-id="howto-trouble" data-group="How-to" data-title="문제 해결">
 <h1>문제 해결</h1>
-<p class="lead">자주 만나는 증상과 해결법입니다.</p>
+<p class="lead">자주 만나는 증상과 해결법입니다. 설치할 때 나는 오류는 <a href="#/install/install-errors">설치와 빌드</a>에 있습니다.</p>
 <table>
 <thead><tr><th>증상</th><th>원인 / 해결</th></tr></thead>
 <tbody>
@@ -1207,6 +1463,22 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <tr><td>rosbag 앞부분 이벤트 누락</td><td>VM 부하. 시뮬레이션을 하나만 돌릴 것</td></tr>
 </tbody>
 </table>
+
+<h2 id="collect-fail">수거 실패 사유</h2>
+<p>수거가 실패하면 <code>CollectScooter</code> 결과의 <code>failure_reason</code> 이 로그, <code>/admin_alerts</code> 의 <code>message</code>, 대기열 상태로 나옵니다. 사유가 <code>nav</code> 로 시작하면 요청은 <code>NEEDS_HUMAN</code>(관리자 알림 켜짐일 때)으로, 나머지는 <code>FAILED</code> 로 닫힙니다.</p>
+<table>
+<thead><tr><th>사유</th><th>뜻</th><th>알림 종류</th><th>볼 곳</th></tr></thead>
+<tbody>
+<tr><td><code>nav_failed: no path</code></td><td>킥보드 근처까지 갈 길이 없음 (계단 위, 진입 금지 구역 안 등)</td><td><code>nav_failed</code></td><td>시나리오 좌표, <code>check_env.py</code> 의 도달 가능 결과</td></tr>
+<tr><td><code>nav_failed: no safe approach point</code></td><td>킥보드 둘레에 로봇이 설 빈자리가 없음</td><td><code>nav_failed</code></td><td>지도에서 벽·물과의 거리</td></tr>
+<tr><td><code>nav_bridge 없음</code> · <code>nav goal rejected</code></td><td>주행 노드가 없거나 목표를 받지 않음</td><td><code>nav_failed</code></td><td><code>nav_bridge</code> 가 떠 있는지</td></tr>
+<tr><td><code>verify_failed: tag not found</code></td><td>둘러봐도 태그가 안 보임 (실물 없음 · 이미 치워짐 · GPS 오차가 탐색 범위보다 큼)</td><td><code>verify_failed</code></td><td>시나리오의 <code>model: false</code>, <code>search_radius_m</code></td></tr>
+<tr><td><code>align_failed: …</code> · <code>align_timeout</code></td><td>적재 자리로 들어가지 못함 (앞이 좁거나 막힘, 태그를 놓침, 팔이 닿지 않음)</td><td><code>align_failed</code></td><td>로그의 <code>도킹 대기점 없음</code> · <code>후진 도킹</code> 줄</td></tr>
+<tr><td><code>load_failed: …</code></td><td>로봇팔 적재 실패</td><td><code>load_failed</code></td><td><code>arm_loader</code> 로그</td></tr>
+<tr><td><code>canceled</code></td><td>수거 도중 취소됨</td><td><code>collect_failed</code></td><td>요청 취소 · 자동 취소 여부</td></tr>
+</tbody>
+</table>
+<p>알림 종류 전체는 <a href="#/ref-alerts">관리자 알림</a>에 있습니다.</p>
 </article>
 
 <!-- ===================================================== 레퍼런스 -->
@@ -1271,6 +1543,28 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 </tbody>
 </table>
 <div class="adm warn"><b class="t"><code>/cmd_vel</code> 공유</b><p>nav_bridge · dock_controller · collector · mission_manager · arm_loader가 함께 씁니다. 두 노드가 동시에 보내지 않도록 하고, 서서 도는 명령은 내지 않습니다.</p></div>
+
+<h2 id="strings">문자열 토픽 형식</h2>
+<p><code>std_msgs/String</code> 토픽은 모두 JSON 문자열입니다. 아래는 형식 예시입니다 (값은 실행마다 다름).</p>
+<h3 id="ops-status"><code>/ops_status</code> (2 Hz)</h3>
+<pre><code>{"t": 412.5, "scenario": "k08", "robot": [356.2, -150.8, 1.57],
+ "mission": {"phase": "NAVIGATING", "phase_ko": "킥보드로 이동", "why": "…",
+             "target": {"id": "5", "reason": "고장", "xy": [360.0, -164.7], "state": "BROKEN"},
+             "dest": "킥보드 #5 (고장) 수거", "dest_xy": [360.0, -164.7],
+             "load": 1, "capacity": 2, "battery": 96.8,
+             "cargo": [{"id": "3", "kind": "normal", "kind_ko": "일반 주차구역 슬롯", "slot": "P18-03"}]},
+ "summary": {"counts": {"OK": 2, "BROKEN": 1, "IN_BAY": 1}, "waiting": 3, "active": 4,
+             "aligned": 0, "failed": 0, "done": [], "failed_list": []}}</code></pre>
+<ul>
+<li><code>phase</code>: 미션 상태, <code>dest</code>: 지금 가는 곳 설명, <code>cargo[].kind</code>: <code>normal</code> · <code>broken</code> · <code>charge</code> · <code>charge_wait</code></li>
+<li><code>summary.counts</code>: 킥보드 상태별 대수 (<code>OK</code> · <code>FALLEN</code> · <code>OUT_OF_ZONE</code> · <code>MISALIGNED</code> · <code>LOW_BATTERY</code> · <code>BROKEN</code> · <code>CHARGING</code> · <code>IN_BAY</code>), <code>aligned</code>: 정렬 완료 대수</li>
+</ul>
+<h3 id="zone-occ"><code>/zone_occupancy</code> (1 Hz)</h3>
+<pre><code>{"t": 412.0, "occupied": {"P18-01": "1", "P18-02": "2", "C2-01": "4"}, "dead": ["C4-03"]}</code></pre>
+<p><code>occupied</code>: 칸 → 그 칸에 바르게 서 있는 킥보드 ID, <code>dead</code>: 고장 난 충전 거치대 칸. 캠퍼스판 <code>mission_manager</code> 가 빈 칸을 고를 때 씁니다.</p>
+<h3 id="mission-events"><code>/mission_events</code></h3>
+<pre><code>{"ev": "collected", "src": "mission_manager", "t": 398.2, "id": "3", "dest": "normal", "load": 1, …}</code></pre>
+<p>모든 노드가 같은 형식으로 냅니다: <code>ev</code>(이벤트 이름) · <code>src</code>(노드) · <code>t</code>(시각) + 이벤트별 값. <code>ops_monitor</code> 실행 기록과 <code>analyze</code> 지표가 이 토픽을 씁니다.</p>
 </article>
 
 <article class="page" data-id="ref-services" data-group="레퍼런스" data-title="서비스">
@@ -1441,6 +1735,37 @@ string[] ids
 geometry_msgs/Pose[] poses</code></pre>
 </article>
 
+<article class="page" data-id="ref-alerts" data-group="레퍼런스" data-title="관리자 알림">
+<h1>관리자 알림</h1>
+<p class="lead">로봇이 스스로 끝내지 못했거나 사람이 알아야 할 일은 <code>/admin_alerts</code> 로 나갑니다. 업체 시스템은 이 토픽을 받아 담당자에게 넘기면 됩니다.</p>
+<pre><code><span class="c"># kickboard_interfaces/msg/AdminAlert</span>
+string id          <span class="c"># 킥보드 ID, 또는 'station' · 'robot' · 'drop' · 'undock' · 칸 · 구역 이름</span>
+string reason      <span class="c"># 알림 종류 (아래 표)</span>
+string message     <span class="c"># 사람이 읽는 설명</span>
+builtin_interfaces/Time stamp</code></pre>
+<p><code>mission_manager</code> 의 <code>admin_alerts</code> 파라미터가 <code>false</code> 면 알림을 보내지 않습니다 (기본 <code>true</code>).</p>
+<table>
+<thead><tr><th>reason</th><th>언제</th><th>로봇은 어떻게 하나</th></tr></thead>
+<tbody>
+<tr><td><code>nav_failed</code></td><td>킥보드까지 갈 길이 없음 / 하역할 구역으로 가지 못함</td><td>킥보드 요청은 <code>NEEDS_HUMAN</code>. 하역 실패면 캠퍼스판은 그 구역을 건너뛰고, 기본판은 도크에서 전부 내림</td></tr>
+<tr><td><code>verify_failed</code></td><td>현장에서 태그를 찾지 못함</td><td>요청을 <code>FAILED</code> 로 닫고 다음 대상으로</td></tr>
+<tr><td><code>align_failed</code> · <code>load_failed</code></td><td>적재 자리로 들어가지 못함 / 팔 적재 실패</td><td>요청을 <code>FAILED</code> 로 닫고 다음 대상으로</td></tr>
+<tr><td><code>collect_failed</code></td><td>그 밖의 수거 실패 (취소 등)</td><td>요청을 <code>FAILED</code> 로 닫음</td></tr>
+<tr><td><code>timeout</code></td><td>수거 노드가 제한 시간 안에 답하지 않음</td><td>수거를 취소하고 요청을 대기열에 돌려놓음 (<code>REQUEUE</code>)</td></tr>
+<tr><td><code>out_of_range</code></td><td>가득 충전해도 다녀올 수 없는 거리 (기본판)</td><td>요청을 <code>NEEDS_HUMAN</code> 으로</td></tr>
+<tr><td><code>charge_wait</code></td><td>충전 거치대 칸이 모두 참 (캠퍼스판)</td><td>배터리 부족 킥보드를 일반 칸에 "충전 대기"로 세움</td></tr>
+<tr><td><code>no_slot</code></td><td>보낼 종류의 빈 칸이 하나도 없음 (캠퍼스판)</td><td>내리지 않고 실은 채로 둠</td></tr>
+<tr><td><code>stand_fault</code></td><td>충전 거치대 칸 고장 (캠퍼스판)</td><td>그 칸을 쓰지 않음</td></tr>
+<tr><td><code>zone_closed</code></td><td>구역 일시 폐쇄 (캠퍼스판)</td><td>그 구역을 쓰지 않음</td></tr>
+<tr><td><code>robot_fault</code></td><td>로봇 고장 (로봇팔 등, 캠퍼스판)</td><td>수거를 멈추고 남은 요청을 보류한 채 도크로 복귀, 정비 대기</td></tr>
+<tr><td><code>dock_failed</code></td><td>도킹을 정해진 횟수만큼 실패</td><td>충전·하역으로 넘어가지 않고 정지, 관리자 처리 대기</td></tr>
+<tr><td><code>blocked</code></td><td>도크 안에서 나가는 길이 계속 막힘</td><td>출발하지 않고 기다리며 경고를 반복</td></tr>
+<tr><td><code>server_missing</code></td><td>필요한 노드(액션 서버)가 응답하지 않음</td><td>대기하다가 다시 연결되면 재개</td></tr>
+</tbody>
+</table>
+<p>"캠퍼스판"은 경북대 맵에서 뜨는 <code>mission_manager_campus</code>, "기본판"은 <code>mission_manager</code> 입니다 (맵 설정의 <code>mission_variant</code>). 수거 실패 사유별 원인은 <a href="#/howto-trouble/collect-fail">문제 해결</a>에 있습니다.</p>
+</article>
+
 <article class="page" data-id="ref-params" data-group="레퍼런스" data-title="파라미터">
 <h1>파라미터</h1>
 <p class="lead"><code>src/kickboard_sim/config/robot_params.yaml</code>. 맵 설정의 <code>params</code> 가 일부를 덮어씁니다.</p>
@@ -1448,7 +1773,7 @@ geometry_msgs/Pose[] poses</code></pre>
 <h2 id="mission">mission_manager</h2>
 <table><thead><tr><th>이름</th><th>기본</th><th>설명</th></tr></thead><tbody>
 <tr><td><code>capacity</code></td><td>2</td><td>적재 레인 수 (SCOOTOVER v19)</td></tr>
-<tr><td><code>return_battery_pct</code></td><td>20.0</td><td>이 아래면 복귀</td></tr>
+<tr><td><code>return_battery_pct</code></td><td>20.0</td><td>이 값 이하면 복귀 (20% 포함)</td></tr>
 <tr><td><code>charge_target_pct</code></td><td>80.0</td><td>충전 목표</td></tr>
 <tr><td><code>scooter_battery_threshold_pct</code></td><td>20.0</td><td>킥보드 배터리가 이보다 낮으면 충전 구역으로</td></tr>
 <tr><td><code>opportunistic_drop_dist</code></td><td>2.0</td><td>근처 하역 거리 (m), 0 = 끔. 캠퍼스 판은 쓰지 않음</td></tr>
@@ -1519,6 +1844,66 @@ geometry_msgs/Pose[] poses</code></pre>
 <div class="adm tip"><b class="t">발표 데모 추천</b><p><b>k32</b> 하루 운영 종합 · <b>k08</b> 한 장소에 상태가 다른 7대 · <b>k13</b> 충전 구역 만석</p></div>
 <p>표의 <b>상황 · 예상 결과 · 통과 기준</b>을 누르면 펼쳐집니다. 내용은 <code>src/kickboard_sim/config/scenarios_knu/README.md</code> 에서 가져왔습니다 (2026-12-08 대조 확인).</p>
 </article>
+
+<article class="page" data-id="ref-status" data-group="레퍼런스" data-title="검증 현황">
+<h1>검증 현황</h1>
+<p class="lead">지금 코드(구역 31 + 5곳, SCOOTOVER v19 적재 2칸, 자동차식 주행)로 무엇을 언제 확인했는지 정리했습니다. 2026-12-08 기준입니다. 이보다 앞선 코드의 실행 기록은 넣지 않았습니다.</p>
+<table>
+<thead><tr><th>날짜</th><th>확인한 것</th><th>결과</th><th>남은 것</th></tr></thead>
+<tbody>
+<tr><td>2026-11-27</td><td>지금의 자동차식 주행으로 Gazebo 실행: k04 · k06 · k07 · k08 · k19</td><td><b>5개 통과</b>. 서서 도는 명령 0건, 후진 도킹 첫 시도에 2 cm 안</td><td>k19 에서 수거·도킹 제한 시간 초과 경고가 각 1건 (원인 미확인)</td></tr>
+<tr><td>2026-12-08</td><td>단위 테스트 (rclpy 없는 환경)</td><td><b>84 통과 · 6 건너뜀</b></td><td>ROS 가 필요한 테스트 6개는 건너뜀</td></tr>
+</tbody>
+</table>
+<div class="adm warn"><b class="t">아직 확인하지 않은 것</b><p>지금 코드로 나머지 28개 시나리오, 캠퍼스 전체 world(<code>--full</code>), <code>precise</code> 도킹 정확도, Nav2 모드, 확장 프로필은 돌린 기록이 없습니다. 실제 센서·하드웨어로도 시험하지 않았습니다.</p></div>
+
+<h2 id="by-scenario">시나리오별</h2>
+<table>
+<thead><tr><th>시나리오</th><th>지금 코드</th></tr></thead>
+<tbody>
+<tr><td><code>k00</code> 캠퍼스 운영 전경 (킥보드 56대)</td><td>미확인</td></tr>
+<tr><td><code>k01</code> 도서관 앞에 무질서하게 놓인 킥보드</td><td>미확인</td></tr>
+<tr><td><code>k02</code> 건물 출입구 앞 불법 주차</td><td>미확인</td></tr>
+<tr><td><code>k03</code> 통행 방해 신고 접수</td><td>미확인</td></tr>
+<tr><td><code>k04</code> 넘어진 킥보드</td><td>Gazebo 통과 (11-27)</td></tr>
+<tr><td><code>k05</code> 이미 바르게 정렬된 킥보드는 건드리지 않음</td><td>미확인</td></tr>
+<tr><td><code>k06</code> 배터리 부족 킥보드를 충전 주차구역으로</td><td>Gazebo 통과 (11-27)</td></tr>
+<tr><td><code>k07</code> 고장 킥보드 분류</td><td>Gazebo 통과 (11-27)</td></tr>
+<tr><td><code>k08</code> 한 장소에 상태가 다른 킥보드 7대</td><td>Gazebo 통과 (11-27)</td></tr>
+<tr><td><code>k09</code> 넘어졌고 배터리도 부족</td><td>미확인</td></tr>
+<tr><td><code>k10</code> 고장 났고 배터리도 부족</td><td>미확인</td></tr>
+<tr><td><code>k11</code> 방치 신고 → 확인해 보니 고장</td><td>미확인</td></tr>
+<tr><td><code>k12</code> 오신고 (이미 바르게 주차됨)</td><td>미확인</td></tr>
+<tr><td><code>k13</code> 충전 주차구역 수용량 초과 (최대 5대)</td><td>미확인</td></tr>
+<tr><td><code>k14</code> 캠퍼스 전체 충전 주차구역 포화</td><td>미확인</td></tr>
+<tr><td><code>k15</code> 로봇 적재량 초과 (한 곳에 7대)</td><td>미확인</td></tr>
+<tr><td><code>k16</code> 요청 폭주 (시험 끝난 날 25건)</td><td>미확인</td></tr>
+<tr><td><code>k17</code> 적재함 안에 목적지가 다른 4대</td><td>미확인</td></tr>
+<tr><td><code>k18</code> 가장 가까운 일반 주차구역이 만석</td><td>미확인</td></tr>
+<tr><td><code>k19</code> 고장 분류 칸 부족 (고장 5대)</td><td>Gazebo 통과 (11-27) · 제한 시간 경고 2건</td></tr>
+<tr><td><code>k20</code> 가는 도중 누가 빌려 감</td><td>미확인</td></tr>
+<tr><td><code>k21</code> 대기 중 사용자가 직접 정렬</td><td>미확인</td></tr>
+<tr><td><code>k22</code> 꽂으려던 충전 스탠드 고장</td><td>미확인</td></tr>
+<tr><td><code>k23</code> 충전구역 일시 폐쇄 (광장 행사)</td><td>미확인</td></tr>
+<tr><td><code>k24</code> 짐을 실은 채 로봇 배터리 부족</td><td>미확인</td></tr>
+<tr><td><code>k25</code> 언덕길 왕복 (경사 구간)</td><td>미확인</td></tr>
+<tr><td><code>k26</code> 계단 위 킥보드 (로봇 접근 불가)</td><td>미확인</td></tr>
+<tr><td><code>k27</code> GPS 오차가 큰 곳의 신고</td><td>미확인</td></tr>
+<tr><td><code>k28</code> 수업 교대 시간 보행자 혼잡</td><td>미확인</td></tr>
+<tr><td><code>k29</code> 수거 중 로봇팔 고장</td><td>미확인</td></tr>
+<tr><td><code>k30</code> 세워 둔 킥보드가 다시 넘어짐</td><td>미확인</td></tr>
+<tr><td><code>k31</code> 야간 일괄 순회 (배터리 부족 8 + 고장 2)</td><td>미확인</td></tr>
+<tr><td><code>k32</code> 하루 운영 종합 (발표 데모용)</td><td>미확인</td></tr>
+</tbody>
+</table>
+
+<h2 id="rerun">다시 확인하기</h2>
+<pre><code>./run_all_knu.sh --gui --rtf 4 --limit 5400        <span class="c"># 전부 (Gazebo, 오래 걸림)</span>
+./run_all_knu.sh --kinematic -j 2                  <span class="c"># 전부 (Gazebo 없이)</span>
+cat "$(ls -td results/knu_*/ | head -1)summary.txt"</code></pre>
+<p>결과를 얻으면 이 페이지의 표를 갱신합니다. 11-27 기록의 원본은 <code>docs/PLAN_CARLIKE_DRIVING.md</code> 에 있습니다.</p>
+</article>
+
 
 
 <nav class="pager" id="pager"></nav>
