@@ -1,5 +1,7 @@
 # 경북대 캠퍼스 시뮬레이션 (역할 ②) — 담당자별 변경 내역
 
+> **현재 코드와 다른 점:** 충전 스탠드로 보내는 기준은 지금 배터리 **< 20 %** (`scooter_battery_threshold_pct: 20.0`, `robot_params.yaml`)이다. 구역 배치는 11-26 에 바뀌었다 (일반 31곳, 충전 5곳 C2·C4·C5·C7·C8). 로봇은 11-26~27 에 SCOOTOVER v19(적재 2칸, 자동차식 주행)로 바뀌었다. 지금 동작은 [README.md](../README.md) 를 본다.
+
 캠퍼스 맵(`knu_campus`, 약 1.2 × 1.2 km)에서 킥보드 여러 대가 다양한 상태로 운영되고 로봇이 수거·정렬·충전·고장 분류를 하도록
 노드를 확장했다. **기존 맵(실내 `kickboard_world`, 도로 `street`·`street_cs`)의 동작은 바꾸지 않았다.**
 캠퍼스 기능은 맵 설정에 거치대 슬롯(`slots`)이나 `mission_variant: campus`, `map_json` 이 있을 때만 켜진다.

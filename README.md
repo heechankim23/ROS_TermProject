@@ -1,17 +1,19 @@
-# 공유 킥보드 자율 수거·충전 로봇 (ROS 2 Humble) — 초안
+# 공유 킥보드 자율 수거·충전 로봇 (ROS 2 Humble)
 
-PRD「공유 킥보드 자율 수거·충전 로봇 (ROS 2)」를 코드로 옮긴 **초안**이다.
-요청 접수 → 대기열 → 접근 → 카메라 확인 → 적재 → 하역(주차구역 또는 충전소)·충전까지 시뮬레이션에서 사람 개입 없이 돈다.
+PRD「공유 킥보드 자율 수거·충전 로봇 (ROS 2)」를 코드로 옮긴 프로젝트다.
+경북대학교 대구캠퍼스 맵에서 요청 접수 → 대기열 → 접근 → 카메라 확인 → 적재 → 상태별 목적지(일반 주차구역 슬롯 · 충전 스탠드 · 고장 분류 칸)에 정렬 → 로봇 충전까지
+시뮬레이션에서 사람 개입 없이 돈다.
 
 > ⚠️ **PRD와 다른 점 (팀 공유 필요)**
 > PRD는 *Gazebo Classic + TurtleBot3 Waffle Pi* 를 가정했지만, 개발 VM(arm64, Ubuntu 22.04)에는
 > Gazebo Classic·`turtlebot3_gazebo`·`gazebo_ros_pkgs` 의 arm64 바이너리가 **없다**.
-> 그래서 이미 설치된 **Gazebo Harmonic(gz sim 8) + ros_gz(소스 빌드)** 기반으로 만들고,
-> 로봇은 SDF 모델로 직접 정의했다. 처음엔 Waffle Pi 치수였지만, 킥보드 4대를 싣고 로봇팔로 적재하는 모습을 보이려고
-> **1.7 x 0.9 m 수거 로봇(운전석 캡 + 캡 위 로봇팔 + 뒤 적재함 4칸)** 으로 키웠다 (차동 구동 + 360° 라이다 + 카메라).
+> 그래서 **Gazebo Harmonic(gz sim 8) + ros_gz** 기반으로 만들고, 로봇은 SDF 모델로 직접 정의했다.
+> 로봇은 Blender 로 만든 **SCOOTOVER v19 수거 로봇**이다 (차체 1.94 × 1.05 m (램프 포함), 적재 레인 2개, 뒤 램프 후진 적재, 앞 램프로 충전 거치대에 꽂기, 360° 라이다 + 앞 카메라).
+> 주행은 **자동차식**이다: 회전 중심은 뒷바퀴 축, 제자리 회전 없음, 최소 회전 반경 1.8 m ([docs/PLAN_CARLIKE_DRIVING.md](docs/PLAN_CARLIKE_DRIVING.md)).
 > 노드·인터페이스는 시뮬레이터와 무관하므로 x86 PC에서 Classic으로 옮겨도 그대로 쓸 수 있다.
 
-> 📌 **브랜치 통합 현황, 아직 올라오지 않은 파일 목록, git 작업 규칙은 [12장](#12-통합-현황과-협업-규칙-2026-11-17-병합-관리)** 에 있다.
+> 📌 실행 명령만 빠르게 보려면 **[KNU_COMMANDS.md](KNU_COMMANDS.md)** (경북대 시나리오), 옵션·확인 명령은 [GAZEBO_COMMANDS.md](GAZEBO_COMMANDS.md).
+> 시나리오별 상황·예상 결과·통과 기준은 [src/kickboard_sim/config/scenarios_knu/README.md](src/kickboard_sim/config/scenarios_knu/README.md).
 
 ---
 
@@ -19,50 +21,74 @@ PRD「공유 킥보드 자율 수거·충전 로봇 (ROS 2)」를 코드로 옮�
 
 ```
 ROS_TermProject/
-├── README.md
+├── README.md, KNU_COMMANDS.md, GAZEBO_COMMANDS.md, CONTRIBUTING.md, UPLOAD_LIST.md
+├── run_all_knu.sh                 # 경북대 시나리오 전체(또는 고른 것) 실행 → 통과 요약 + 리플레이
+├── run_gazebo.sh, run_all_gazebo.sh   # (예전 s1~s19 용. 지금은 동작 안 함 — 아래 주의)
+├── docs/                          # 계획·기록 문서, 결과물(knu_results/), 문서 사이트(site/)
+├── tools/                         # 벤치마크·검증 스크립트 (bench_logic.py 등)
+├── patches_for_team/              # 11월 중순 담당자별 패치·변경 내역 (기록)
+├── robot_blender/                 # Blender 원본 내보내기 (로봇·충전소·킥보드)
 └── src/
-    ├── kickboard_interfaces/      # (E) msg / srv / action — 11주차에 동결
+    ├── kickboard_interfaces/      # (E) msg / srv / action
     │   ├── msg/   ScooterState, RobotStatus, QueueItem, QueueStatus, AdminAlert,
     │   │          TagDetection(Array), ScooterTruthArray(시뮬 전용)
     │   ├── srv/   RequestCollection, GetQueue, CancelRequest, SetConfig,
     │   │          EnqueueRequest·SelectNextTarget·UpdateRequestStatus (내부용)
-    │   └── action/ CollectScooter, DockToCharger, GoToPose(nav_bridge 내부용), LoadScooter(arm_loader)
+    │   └── action/ CollectScooter, DockToCharger, GoToPose(nav_bridge 내부용), LoadScooter·UnloadScooter(arm_loader)
     ├── kickboard_robot/           # 직접 구현 노드 (rclpy)
     │   ├── kickboard_robot/
-    │   │   ├── scooter_fleet_sim.py   F1  킥보드 펌웨어 흉내 (시나리오 재생, GPS 노이즈)
+    │   │   ├── scooter_fleet_sim.py   F1  킥보드 펌웨어 흉내 (시나리오 재생, GPS 노이즈, 캠퍼스 이벤트, 거치대 센서)
     │   │   ├── request_gateway.py     F2  요청 검증·좌표 변환·순번 응답
     │   │   ├── geo.py                 F3  위경도 ↔ map(ENU) 변환 (라이브러리)
     │   │   ├── queue_manager.py       F4 F12 F13 F15  대기열·점수식·취소·SetConfig·RViz 마커
-    │   │   ├── queue_logic.py             점수식/기아 방지 상한 (ROS 무관, 단위 테스트)
-    │   │   ├── mission_manager.py     F5 F11 F14  상태 머신, /robot_status, /admin_alerts
-    │   │   ├── nav_bridge.py          F6  GoToPose ↔ Nav2(또는 간이 주행), standoff(접근 1.6 m·정렬 1.35 m), 2회 재시도
-    │   │   ├── collector.py           F7 F8  CollectScooter: 이동→확인(회전 탐색)→정렬→적재
-    │   │   ├── arm_loader.py              [시뮬] 로봇팔 적재·하역 애니메이션 (Load/UnloadScooter action, sim:=gz)
-    │   │   ├── planner.py                     코스트맵 + A* (nav_bridge simple 백엔드, ROS 무관·단위 테스트)
-    │   │   ├── drop_zones.py                  주차구역·충전소 하역 자리 계산 (ROS 무관)
-    │   │   ├── sim_lidar.py               [시뮬] 2D 라이다 흉내 -> /scan (지도 + 킥보드 정답 위치)
-    │   │   ├── sim_localizer.py           [시뮬] 정답 위치로 map->odom 보정 (simple + Gazebo)
-    │   │   ├── status_panel.py            [시뮬] Gazebo 'Kickboard status' 패널 (/echo)
+    │   │   ├── queue_logic.py             사유·가중치·점수식/기아 방지 상한·요청 병합 (ROS 무관)
+    │   │   ├── mission_manager.py     F5 F11 F14  상태 머신, /robot_status, /admin_alerts (기본판)
+    │   │   ├── mission_manager_campus.py  캠퍼스 맵 미션 (거치대 슬롯 하역, 캠퍼스 이벤트) — 경북대 맵에서 실제로 뜨는 판
+    │   │   ├── mission_manager_station.py 킥보드 충전소가 따로 있는 맵(street_cs)용
+    │   │   ├── mission_logic.py           상태·판단 규칙·적재함(Cargo)·충전 자리(ChargerSlots) (ROS 무관)
+    │   │   ├── nav_bridge.py          F6  GoToPose ↔ Nav2 또는 자체 주행 (simple), 재시도
+    │   │   ├── kinematic_planner.py       Hybrid A* + Reeds-Shepp 경로 계획·추종 (자동차식, ROS 무관)
+    │   │   ├── reeds_shepp.py             Reeds-Shepp 곡선
+    │   │   ├── campus_nav.py              큰 지도용 경로 (격자 그래프 Dijkstra + 로봇 주변 70 m 창)
+    │   │   ├── planner.py · occupancy.py · surface.py   코스트맵·A*·빈 자리 / 지도 읽기 / 노면(차도·인도) 비용
+    │   │   ├── motion.py                  자동차식 속도 제한(car_limit)·뒤축 변환·제어기
+    │   │   ├── collector.py           F7 F8  CollectScooter: 이동 → 확인 → 정렬(후진 도킹) → 적재
+    │   │   ├── collector_logic.py         적재 자리·태그 면 ID·도킹 계산 (ROS 무관)
+    │   │   ├── arm_loader.py              [시뮬] SCOOTOVER 적재·하차 애니메이션 (Load/UnloadScooter action, sim:=gz)
+    │   │   ├── drop_zones.py              주차구역·충전소 하역 자리 계산 (기본판, ROS 무관)
     │   │   ├── battery_manager.py     F9  가상 배터리 (거리×k1 + 시간×k2)
-    │   │   ├── dock_controller.py     F10 DockToCharger: pre-dock → 태그 기반 P제어
+    │   │   ├── dock_controller.py     F10 DockToCharger: snap(기본) / precise(태그 기반 정밀 진입)
+    │   │   ├── ops_monitor.py             운영 현황 → /ops_status, RViz 마커, 리플레이 기록(jsonl)
+    │   │   ├── sim_lidar.py               [시뮬] 2D 라이다 흉내 -> /scan (지도 + 킥보드 정답 위치 + 장애물·보행자)
+    │   │   ├── sim_localizer.py           [시뮬] 정답 위치로 map->odom 보정 (Gazebo + simple)
     │   │   ├── sim_tag_detector.py        [시뮬] 카메라+AprilTag 검출 흉내 (FOV·거리·노이즈)
+    │   │   ├── status_panel.py            [시뮬] Gazebo 'Kickboard status' 패널 (/echo)
+    │   │   ├── gz_utils.py · terrain.py   [시뮬] Gazebo 모델 생성·상태 색 / 지형 높이
     │   │   ├── apriltag_adapter.py        apriltag_ros 출력 → /tag_detections
     │   │   ├── fake_base.py               [시뮬] Gazebo 없는 kinematic 베이스
-    │   │   └── analyze.py                 PRD 7장 지표 계산 (rosbag)
-    │   └── test/test_logic.py         GPS 변환·aging·제어기 단위 테스트
+    │   │   ├── analyze.py                 PRD 7장 지표 계산 (rosbag)
+    │   │   ├── extended_*.py              확장 프로필 노드 (extended.launch.py 전용)
+    │   │   └── *_logic.py (그 밖), queue_book.py, profiling.py   가공부 제안 (docs/PIPELINE.md)
+    │   └── test/                      단위 테스트 (pytest)
     └── kickboard_sim/             # (A) 시뮬레이션 환경
-        ├── worlds/kickboard_world.sdf      방 10×8 m, 벽·선반·기둥·주차구역·충전소
-        ├── models/kickboard_robot/         수거 로봇 (캡 + 로봇팔 + 적재함 4칸)
-        ├── models/charging_station/        충전소 (태그 id 100)
-        ├── config/map_config.yaml          ★ 맵 종속 값 (GPS 기준점, 충전소, 주차구역, 스폰)
-        ├── config/robot_params.yaml        노드 파라미터 (가중치, 용량, 배터리 계수…)
-        ├── config/scenarios/s1~s9.yaml     PRD 7장 검증 시나리오
-        ├── config/nav2_params.yaml, gz_bridge.yaml, apriltag.yaml
-        ├── maps/kickboard_world.{pgm,yaml} world 에서 생성한 Nav2 지도
-        ├── scripts/generate_map.py         world → 지도 생성기
-        ├── launch/bringup.launch.py        ★ 전체 실행 (아래 두 개를 포함)
-        ├── launch/sim.launch.py            Gazebo/브리지/TF/(Nav2)/(RViz)
-        ├── launch/system.launch.py         직접 구현 노드들
+        ├── worlds/knu_campus.sdf, knu_campus_flat.sdf   경북대 캠퍼스 전체 (지형 / 평지)
+        ├── worlds/knu_k00~k32.sdf      시나리오 전용 작은 world (map:=local)
+        ├── worlds/kickboard_world.sdf, street*.sdf, campus_extended.sdf   이전 맵 (지금 시나리오는 안 씀)
+        ├── models/                     kickboard_robot(SCOOTOVER v19), g30_scooter, kickspot_4, scootover_robot_station, knu_campus, charging_station
+        ├── config/maps/<맵>.yaml       맵 설정 (GPS 기준점, 로봇 도크, 주차·충전 구역·슬롯, 맵별 노드 파라미터)
+        ├── config/map_config.yaml      기본 맵(kickboard_world) 설정 — 맵 설정이 없을 때 쓰임
+        ├── config/robot_params.yaml    노드 기본 파라미터
+        ├── config/scenarios_knu/       ★ 경북대 시나리오 k00~k32 (+ README.md, catalog.html)
+        ├── config/scenarios_extended/  확장 프로필 시나리오 s10~s19
+        ├── config/nav2_params.yaml, gz_bridge.yaml, gz_gui.config, apriltag.yaml, scootover_rig.json, blender_assets.json
+        ├── maps/                       주행 지도(png/pgm + yaml), 물리 지도(_lidar), knu_campus.json, 원본(knu_campus_src/)
+        ├── scripts/                    맵·시나리오 생성기, 실행·검증·리플레이 스크립트
+        ├── launch/bringup.launch.py    ★ 전체 실행 (아래 두 개를 포함)
+        ├── launch/sim.launch.py        Gazebo/브리지/TF/라이다/위치 보정/(Nav2)/(RViz)
+        ├── launch/system.launch.py     직접 구현 노드들
+        ├── launch/map_utils.py         맵 이름 → world·지도·맵 설정 경로
+        ├── launch/extended*.launch.py, nav2_extended.launch.py   확장 프로필
+        ├── archive/campus_map/         예전 소형 캠퍼스 맵 (빌드·실행 대상 아님)
         └── rviz/kickboard.rviz
 ```
 
@@ -72,19 +98,27 @@ ROS_TermProject/
 scooter_fleet_sim ──RequestCollection──▶ request_gateway ──EnqueueRequest──▶ queue_manager
        │ /scooter_states ───────────────────────────────────────────────────▶ (자동 취소)
        │ /sim/scooter_truth ─▶ sim_tag_detector ─/tag_detections─▶ collector, dock_controller
+       │ /sim/obstacles ─▶ sim_lidar ─/scan─▶ nav_bridge, collector, mission_manager
+       │ /zone_occupancy, /sim/campus_events ─▶ mission_manager(campus)
                                                                           ▲
 mission_manager ──SelectNextTarget / UpdateRequestStatus──▶ queue_manager │
        ├──CollectScooter(action)──▶ collector ──GoToPose──▶ nav_bridge ──▶ Nav2 또는 /cmd_vel
+       │                                └──LoadScooter──▶ arm_loader (sim:=gz)
+       ├──UnloadScooter(action)──▶ arm_loader (sim:=gz, 없으면 정지 시간으로 대신)
        ├──DockToCharger(action)───▶ dock_controller ──GoToPose──┘
        └── /robot_status ◀── /battery_pct ── battery_manager ◀── /odom
+모든 노드 ─/mission_events─▶ ops_monitor ─▶ /ops_status, /ops_markers, ~/.ros/kickboard_ops/*.jsonl
 ```
+
+`mission_manager` 노드 이름으로 실제로 뜨는 실행 파일은 맵 설정의 `mission_variant` 로 정해진다
+(`campus` → `mission_manager_campus`, `station` → `mission_manager_station`, 없으면 `mission_manager`). 경북대 맵은 모두 `campus` 다.
 
 ---
 
 ## 2. 설치 & 빌드
 
-이 VM에는 이미 ROS 2 Humble, Gazebo Harmonic, `~/ros_gz_ws`(ros_gz 소스 빌드)가 있고
-`~/.bashrc` 가 둘 다 source 한다. 추가로 필요한 것은 없다 (기본 모드 기준).
+ROS 2 Humble, Gazebo Harmonic, ros_gz 가 설치되어 있고 `~/.bashrc` 가 source 한다고 가정한다.
+Python 의존성: `python3-yaml`, `python3-numpy`, `python3-scipy` (`package.xml`). 맵·시나리오 생성 스크립트를 돌릴 때는 `opencv`(cv2) 도 필요하다.
 
 > **이 문서의 모든 명령은 워크스페이스(clone 한 `ROS_TermProject` 폴더) 안에서 실행한다고 가정한다.**
 > 폴더를 어디에 두었든 그 폴더로 이동한 뒤 명령을 실행하면 된다.
@@ -115,148 +149,163 @@ sudo apt install ros-humble-apriltag-ros
 
 ## 3. 실행
 
-새 터미널마다 워크스페이스에서 `source install/setup.bash` 를 먼저 한다.
+새 터미널마다 워크스페이스에서 `source install/setup.bash` 를 먼저 한다. 시나리오를 차례로 돌리고 결과·리플레이까지 만드는 방법은 [KNU_COMMANDS.md](KNU_COMMANDS.md).
 
-### 3-1. 가장 기본: Gazebo + 시나리오 1
+### 3-1. 가장 기본: 시나리오 하나
 
 ```bash
-ros2 launch kickboard_sim bringup.launch.py scenario:=s1_single
+ros2 launch kickboard_sim bringup.launch.py scenario:=k08 map:=local rtf:=4 start_delay:=15
 ```
 
-Gazebo 창이 뜨고 약 6초 뒤 노드들이 시작된다. 'ㄴ'자 모델이 킥보드, 파란 박스가 충전소,
-바닥의 녹색 패널이 주차구역이다. 터미널 로그의 `[상태] A -> B` 줄로 상태 머신 진행을 볼 수 있다.
+시나리오 k08(한 장소에 상태가 다른 킥보드 7대)을 그 주변만 잘라 만든 작은 world(`knu_k08`)에서 4배속으로 돌린다.
+`scenario` 를 빼면 기본값도 `k08` 이다. `map:=local` 을 빼면 시나리오 YAML 의 `map`(캠퍼스 전체 `knu_campus_flat`, k25 만 `knu_campus`)을 쓴다.
+끝나도 자동으로 꺼지지 않으므로 `Ctrl+C` 로 끈다. 터미널 로그의 `[상태] A -> B` 줄로 상태 머신 진행을 볼 수 있다.
 
-**킥보드 색 = 상태** (`scooter_fleet_sim` 이 상태가 바뀔 때마다 모델을 새 색으로 다시 만든다)
+**킥보드 색 = 상태** (`scooter_fleet_sim` 이 상태가 바뀔 때마다 모델을 새 색으로 다시 만든다, `gz_utils.py`)
 
 | 부분 | 색 | 뜻 |
 |---|---|---|
-| 발판 | 초록 | 정상 (주차구역 안, 서 있음, 배터리 정상) |
+| 발판 | 초록 | 정상 (슬롯에 바르게 서 있음, 배터리 정상) |
 | 발판 | 빨강 | 넘어짐 (FALLEN) |
+| 발판 | 검정 | 고장 (BROKEN) |
 | 발판 | 주황 | 주차구역 밖 (OUT_OF_ZONE) |
+| 발판 | 노랑 | 정렬 불량 (MISALIGNED: 거치대 근처지만 슬롯 밖·비뚤게) |
 | 발판 | 보라 | 배터리 부족 (LOW_BATTERY, 서 있고 구역 안) |
-| 기둥·핸들 | 보라 | 배터리 < 20% (사유와 상관없이 → 충전소로 갈 킥보드) |
-| 기둥·핸들 | 회색 | 배터리 정상 |
+| 기둥·핸들 | 빨강 | 고장 |
+| 기둥·핸들 | 청록 | 충전 스탠드에 꽂혀 충전 중 |
+| 기둥·핸들 | 보라 | 배터리 < 20% |
+| 기둥·핸들 | 회색 | 그 외 |
 
-킥보드 모델 이름은 `scooter_<id>` (링크 `scooter_<id>_body`), 로봇팔이 들고 있거나 적재함에 실린 것은 `cargo_<id>` 다.
-Gazebo 오른쪽 Entity Tree 에서 이름으로 찾거나 클릭해서 확인한다.
+캠퍼스 맵에서는 처리가 필요한 킥보드(발판이 초록이 아님) 위에 같은 색 신호등이 붙는다.
+킥보드 모델 이름은 `scooter_<id>`, 로봇에 실린 것은 `cargo_<id>` 다. Gazebo 카메라는 기본으로 로봇을 따라간다 (`follow:=false` 로 끔).
 
 **킥보드 상태 패널** — Gazebo 오른쪽 아래 `Kickboard status (press Echo)` 패널에서 **Echo** 를 누르면
-`status_panel` 노드가 보내는 상태 목록이 1초마다 갱신된다 (토픽 칸은 기본값 `/echo` 그대로).
-```
-data: "robot DROPPING | bay 3/4 | battery 87%"
-data: "#1 FALLEN | 80% | COLLECTING -> PARK"      바닥: 상태 | 배터리 | 대기열 -> 하역 예정지
-data: "#2 IN BAY | 70% -> PARK"                   적재함에 실림
-data: "#3 AT CHARGER | 10%"                       충전소에 맡김
-data: "#4 OK | 75% (parked)"                      주차구역에 세워 둠
-```
+`status_panel` 노드가 보내는 목록이 1초마다 갱신된다 (토픽 칸은 기본값 `/echo` 그대로).
+캠퍼스 맵에서는 맨 위에 `ops_monitor` 가 만든 `[지금]`(하는 일 → 목적지), `[이유]`, `[적재]`(실린 킥보드 → 보낼 곳), `[결과]`(정렬 완료·대기·실패 수) 줄이 붙는다.
 패널은 `config/gz_gui.config` (gz-sim8 기본 GUI + TopicEcho) 로 붙는다. 터미널에서는 `gz topic -e -t /echo`.
 
-**로봇팔 적재 (LOADING 단계, 약 25초)** — 로봇이 킥보드 중심에서 1.35 m 떨어진 빈 자리(벽·장애물과 1.1 m 이상)에서 킥보드를 바라보면 캡 위의 노란 팔이
-① 적재함 쪽에 접어 둔 자세에서 앞으로 돌아 발판 위로 뻗고 ② 내려가 빨간 집게로 발판을 잡고
-③ 들어 올리며 넘어진 킥보드를 똑바로 세우고 ④ 180° 돌아 ⑤ 적재함 빈 칸(뒤 칸부터)에 세워 꽂은 뒤
-⑥ 다시 적재함 쪽으로 높게 접힌다 (집게 높이 1.4 m — 실린 킥보드 핸들 1.26 m 위). 실린 킥보드는 로봇을 따라 움직인다.
+**수거 과정 (SCOOTOVER v19, `collector.py` · `arm_loader.py`)**
+1. NAVIGATING: 킥보드 GPS 위치에서 `approach_standoff`(1.8 m) 떨어진 곳까지 주행
+2. VERIFYING: 카메라로 태그 확인. 안 보이면 앞뒤 원호로 둘러본다 (`verify_timeout_sec` 10 s)
+3. ALIGNING: 기본 `align_spot_mode: dock` — 적재 자리 앞 대기점(2~3.5 m)까지 간 뒤 직선 후진으로 뒤 램프를 킥보드 앞바퀴에 댄다. 어긋나면 앞으로 뺐다 다시 후진해 맞춘다 (`fine_align`, 허용 앞뒤 0.05 m · 옆 0.08 m · 3°)
+4. LOADING: 뒤 램프·셔틀·팔로 레인(왼쪽부터)에 싣는다 (Gazebo, `arm_loader`). kinematic 에서는 `load_time_sec` 정지로 대신한다
 
-**하역 장소는 킥보드마다 다르다** (실을 때 `/scooter_states` 의 배터리로 결정, `mission_manager`)
+**하역 장소는 킥보드마다 다르다** (실을 때 `/scooter_states` 로 결정, `mission_manager_campus.py`)
 
 | 실은 킥보드 | 하역 |
 |---|---|
-| 배터리 < 20% (사유가 넘어짐·구역 밖이어도) | **충전소** — 도킹 후 로봇팔이 꺼내 충전소 양옆 **충전 자리**(4곳)에 세운다 (충전하러 맡김). 자리가 다 차면 가장 오래 맡긴 킥보드를 '충전 끝'으로 치우고 그 자리를 쓴다 |
-| 그 외 (넘어짐·구역 밖, 배터리 정상) | **주차구역** — `DROPPING` 상태: 가장 가까운 주차구역 변 앞에 서서 로봇팔이 앞 칸부터 꺼내 구역 안에 나란히 세운다. 세운 킥보드는 다시 정상 킥보드가 된다 (넘어지면 다시 요청) |
+| 고장 코드 있음 | **고장 분류 칸** (일반 구역 거치대의 반대 방향 칸 2개). 배터리가 부족해도 충전하지 않는다 |
+| 배터리 < 20% | **충전 주차구역 충전 스탠드** — 앞 램프로 밀어 Kickspot 거치대에 꽂는다. 충전 칸이 하나도 없으면 일반 슬롯에 세우고 '충전 대기' 관리자 알림 |
+| 그 외 (넘어짐·불법 주차·정렬 불량·신고) | **일반 주차구역 정상 슬롯** — 뒤 램프로 내려 세운다 |
 
-만재이거나 대기열이 비면 주차구역행이 있을 때 먼저 `DROPPING`, 그다음 충전소행이 있거나 할 일이 없으면 충전소로 간다.
-**근처 주차구역 (2026-11-17, D 요청)**: 배터리가 정상이고 주차구역행을 싣고 있을 때, 가장 가까운 하역 자리가
-`opportunistic_drop_dist`(기본 2.0 m) 안이면 다음 대상을 고르기 전에 들러서 내린다. 판단은 `SELECTING` 에서만 하므로
-이동 중에 경로를 바꾸지는 않는다(비선점). `ros2 param set /mission_manager opportunistic_drop_dist 0.0` 이면 예전 동작.
-로봇 배터리가 부족하면 주차구역행을 실은 채 충전부터 하고, 충전 후 내려놓는다. 주차구역에 빈 자리가 없으면 충전소에서 전부 내린다.
-하역 자리는 `kickboard_robot/drop_zones.py` 가 `map_config.yaml` 의 주차구역과 지도에서 계산한다 (구역 A·B 에서 로봇이 설 공간이 있는 변 각 1개, 변마다 4자리, 총 8자리). 팔 동작을 천천히 보려면 `ros2 param set /arm_loader time_scale 2.0`.
+- 칸 배정은 하역하러 갈 때 한다: 거치대 센서(`/zone_occupancy`)로 빈 칸을 보고 로봇에서 가까운 구역부터. 한 대씩 내린다.
+- 하역하러 가는 때: 적재함(2칸)이 찼을 때, 대기열이 비었을 때. 로봇 배터리가 부족하면 실은 채 도크에서 충전부터 한다.
+- 도크(로봇 충전소 차고)에서는 킥보드를 내리지 않는다.
+- 돌발 이벤트(`/sim/campus_events`): `stand_fault`(그 칸 안 씀), `zone_closed`(구역 일시 폐쇄), `robot_fault`(로봇팔 고장 → 대상을 대기열에 되돌리고 도크에서 정비 대기, 이후 수거 중지).
 
-로봇 치수 (`models/kickboard_robot/model.sdf`, 원점 = 구동축 중심 바닥)
+**도킹** (`dock_controller`, `robot_params.yaml` 의 `dock_mode`): 기본 `snap` — 충전소 앞까지 주행 → 도킹 자리로 들어간 뒤
+시뮬레이터에서 도킹 자리로 맞춤 (Gazebo `set_pose`, kinematic `fake_base` 의 `/sim/set_robot_pose`). `precise` 는 태그를 보며 P제어로 정밀 진입.
+snap 모드의 도킹 오차(거의 0)는 시뮬레이터에서 맞춘 값이므로, 정밀 도킹 성능 지표로 쓰려면 `precise` 로 측정한다.
 
-| 부분 | 범위 |
+로봇 치수 (`models/kickboard_robot/model.sdf`, 원점 = 차체 중심 아래 지면 = `base_footprint`, +x 앞)
+
+| 부분 | 값 |
 |---|---|
-| 차체 | x −0.85 ~ +0.75, 폭 0.74 (바퀴 포함 0.89), 바퀴 반지름 0.10, 간격 0.82 |
-| 캡 | x +0.35 ~ +0.75, 높이 0.80. 앞면에 카메라(0.76, 0, 0.45), 범퍼 위 라이다(0.80, 0, 0.22) |
-| 로봇팔 | 회전축 (0.50, 0) 캡 위, 어깨 높이 0.95, 윗팔 0.75 + 아랫팔 0.75, 손목 회전 + 2지 집게 |
-| 적재함 | x −0.85 ~ +0.33, 바닥 높이 0.31, 칸 x = −0.58 / −0.36 / −0.14 / +0.08. 이웃 칸은 킥보드 방향을 반대로 놓아 핸들이 겹치지 않음 |
+| 차체 | x −0.98 ~ +0.96 (램프 포함), 반폭 0.525 (`motion.py`, `mission_logic.py`) |
+| 뒷바퀴 축 | x −0.62 (`rear_axle` TF, 자동차식 회전 중심) |
+| 라이다 | `base_scan` (0.86, 0, 1.04), 360빔. 시뮬에서는 `sim_lidar` 가 만든다 |
+| 카메라 | `camera_link` (0.9125, 0, 0.38), FOV 62.2°, 검출 거리 3 m (`sim_tag_detector`) |
+| 적재 레인 | 2개: 0 = 왼쪽 y +0.27, 1 = 오른쪽 y −0.27 |
 
-### 3-2. 다른 시나리오 / 옵션
-
-```bash
-ros2 launch kickboard_sim bringup.launch.py scenario:=s3_full_load rviz:=true
-```
+### 3-2. launch 인자 (`bringup.launch.py`)
 
 ```bash
-ros2 launch kickboard_sim bringup.launch.py sim:=kinematic scenario:=s4_low_battery rviz:=true
+ros2 launch kickboard_sim bringup.launch.py scenario:=k01 sim:=kinematic rviz:=true
 ```
 
-| 인자 | 값 | 설명 |
+| 인자 | 기본값 / 값 | 설명 |
 |---|---|---|
-| `scenario` | `s1_single` … `s9_drop_sites` 또는 YAML 절대경로 | 아래 시나리오 표 참고 |
-| `sim` | **`gz`** / `kinematic` | `kinematic`: Gazebo 없이 `/cmd_vel` 적분. 로직만 빠르게 검증할 때 (가장 가벼움) |
-| `nav` | **`simple`** / `nav2` | `simple`: 직접 구현한 코스트맵 + A* 주행 (벽·킥보드 회피, `planner.py`). `nav2`: Nav2 설치 필요 |
-| `perception` | **`sim`** / `apriltag` | `sim`: 실제 위치 + 카메라 FOV(62°, 3 m)로 검출 흉내 (카메라 렌더링 생략). `apriltag`: 실제 카메라 영상 + apriltag_ros |
+| `scenario` | **`k08`**, `k00` … `k32` 또는 YAML 절대경로 | `config/scenarios_knu/<이름>.yaml` |
+| `map` | **(빈 값)** / `local` / 맵 이름 | 빈 값: 시나리오 YAML 의 `map`. `local`: 시나리오 전용 작은 world `knu_<시나리오>`. 이름: `knu_campus`, `knu_campus_flat`, `knu_k08` … |
+| `sim` | **`gz`** / `kinematic` | `kinematic`: Gazebo 없이 `fake_base` 가 `/cmd_vel` 적분. 로직만 빠르게 검증 (팔 애니메이션 없음) |
+| `nav` | **`simple`** / `nav2` | `simple`: 자체 주행 (`kinematic_planner` Hybrid A* + Reeds-Shepp, 큰 지도는 `campus_nav`). `nav2`: Nav2 설치 필요 |
+| `perception` | **`sim`** / `apriltag` | `sim`: 실제 위치 + 카메라 FOV로 검출 흉내 (카메라 렌더링 생략). `apriltag`: 실제 카메라 영상 + apriltag_ros |
 | `gui` | **`true`** / `false` | Gazebo GUI 표시 여부 (`false` 면 서버만) |
-| `sensors` | **`true`** / `false` | `false`: 라이다·카메라 렌더링 끔. 디스플레이 없는 SSH 세션용 |
-| `rviz` | `true` / **`false`** | RViz (대기열 마커, TF, 스캔, 오도메트리) |
-| `start_delay` | **`6.0`** | Gazebo 기동 후 노드 시작까지 대기(초). 느린 VM이면 늘린다 |
-| `arm` | **`true`** / `false` | `sim:=gz` 에서 로봇팔 적재 애니메이션. `false` 면 예전처럼 3초 정지로 적재 (kinematic 은 항상 정지) |
+| `sensors` | **`true`** / `false` | `false`: Gazebo 센서 렌더링 플러그인을 뺀다. 디스플레이 없는 SSH 세션용 |
+| `rviz` | `true` / **`false`** | RViz (`/ops_markers`·`/ops_map_markers`·`/queue_markers`, 스캔, 오도메트리) |
+| `rtf` | **`1.0`** | Gazebo 배속 (예: `4` = 4배속, `0` = 최대한 빠르게). 노드는 모두 sim time 을 따른다 |
+| `speed` | **(빈 값)** | 로봇 최고 속도 m/s 덮어쓰기 (`nav_bridge` `v_max`). 비우면 맵 설정 값 (경북대 1.2) |
+| `follow` | **`true`** / `false` | Gazebo 카메라가 로봇을 따라감 (GUI 일 때) |
+| `start_delay` | **`6.0`** | Gazebo 기동 후 노드 시작까지 대기(초). 캠퍼스 world 는 `15`, 로봇이 안 생기면 `20` |
+| `arm` | **`true`** / `false` | `sim:=gz` 에서 적재·하차 애니메이션. `false` 면 정지 시간으로 대신 |
 
 **VM 이 느리거나 뜨거울 때** (가벼운 순):
 1. `sim:=kinematic rviz:=true` — Gazebo 없이 로직만. 가장 가볍다.
 2. `gui:=false rviz:=true` — Gazebo 는 화면 없이 서버로만, RViz 로 본다. Gazebo GUI 가 가장 무겁다.
-3. 시뮬레이션은 한 번에 하나만. 다른 앱(브라우저, VS Code)은 닫는다.
+3. `map:=local` — 캠퍼스 전체 대신 시나리오 주변만.
+4. 시뮬레이션은 한 번에 하나만. 다른 앱(브라우저, VS Code)은 닫는다.
 
-> 성능 메모 (s1, Gazebo 서버 모드, 6코어 VM): 노드 전체 CPU 370% → 142%.
-> ① 물리 스텝 4 → 10 ms (`/clock` 270 → 100 Hz), ② `perception:=sim` 일 때 카메라 렌더링 생략,
-> ③ rclpy `MultiThreadedExecutor` 를 쓰지 않음 — 메시지마다 오버헤드가 커서 노드당 20~60% 를 썼다.
-> 모든 노드는 단일 스레드 executor 로 돌고, 오래 걸리는 Action 작업만 `common.run_blocking()` 으로 작업 스레드에서 실행한다.
-> 새 노드를 만들 때도 이 방식을 따른다.
+> 성능 메모: rclpy `MultiThreadedExecutor` 를 쓰지 않는다 — 메시지마다 오버헤드가 커서 노드당 20~60% 를 썼다.
+> 모든 노드는 단일 스레드 executor(`common.spin_single`)로 돌고, 오래 걸리는 Action 작업만 `common.run_blocking()` 으로 작업 스레드에서 실행한다.
+> 새 노드를 만들 때도 이 방식을 따른다. `perception:=sim` 이면 로봇 카메라 센서를 SDF 에서 빼서 렌더링 부하를 없앤다.
 
 > SSH 등 디스플레이가 없는 터미널에서 Gazebo를 띄우면 ogre 가 `Couldn't open X display` 로 죽는다.
 > 데스크톱 터미널에서 실행하거나, `gui:=false sensors:=false` 를 쓰거나, `sim:=kinematic` 을 쓴다.
 
-### 3-3. 시나리오 (PRD 7장)
+### 3-3. 시나리오 (경북대 캠퍼스, `config/scenarios_knu/`)
 
-| 파일 | 내용 | 통과 기준 |
-|---|---|---|
-| `s1_single` | 1대, 10초에 넘어져 같은 ID로 **병합** | 접근 → 확인 → 적재 → 주차구역에 세움 → 충전소 대기 |
-| `s2_new_request` | 2건 처리 중 20초에 1건 추가 | 현재 대상 완료 후 재평가, 3건 모두 수거 |
-| `s3_full_load` | 용량 4, 요청 5건 | 4대 후 하역·충전, 남은 1건 처리 |
-| `s4_low_battery` | 초기 배터리 25% | 20%에서 대상 반납·복귀, 80% 충전 후 재개 |
-| `s5_aging` | 먼 곳 1건 + 가까운 요청 25초마다 | 먼 1번보다 t_max 이상 늦게 들어온 요청이 1번을 앞지르지 않음 (아래 참고) |
-| `s6_verify_fail` | 1번은 실물 없음 | 회전 탐색 후 실패, 다음 대상으로 |
-| `s7_obstacle` | 경로에 장애물 투입 | 충돌 없이 도착 — **`nav:=nav2` 필요** |
-| `s8_auto_cancel` | 대기 중인 킥보드가 다시 세워짐 (P1) | 대기열에서 자동 제거 |
-| `s9_drop_sites` | 넘어짐·구역 밖(배터리 정상) 2대 + 배터리 부족 2대 | 주차구역에 2대 세움(재요청 없음) → 충전소 하역 2대 |
+33개(k00~k32): A 상태별 기본(k01~k08) · B 복합 판단(k09~k12) · C 수용량·적재량(k13~k19) · D 운영 중 돌발상황(k20~k32) · E 운영 환경(k00).
+목록과 실행 명령은 [KNU_COMMANDS.md](KNU_COMMANDS.md) 7번, 킥보드별 예상 처리·통과 기준은 [scenarios_knu/README.md](src/kickboard_sim/config/scenarios_knu/README.md),
+지도로 보려면 같은 폴더의 `catalog.html`.
 
-시나리오 YAML 형식 (새 시나리오는 파일만 추가하면 된다):
+시나리오 YAML 은 `scripts/build_knu_scenarios.py` 가 만든다 (좌표를 직접 고치지 말고 스크립트의 장소 정의를 고친다). 형식:
 
 ```yaml
-name: "이름"
-robot: {initial_battery_pct: 100, capacity: 4}
-scooters:            # id = AprilTag id, model: false 면 요청만 오고 실물 없음, spawn_at: 등장 시각(s)
-  - {id: 1, x: 1.5, y: -1.0, yaw_deg: 30, tilt_deg: 0, battery_pct: 80}
-events:              # type: fall | stand | battery(pct) | move(x,y) | obstacle(name,x,y,size)
-  - {t: 10, id: 1, type: fall}
+name: "K08. ..."
+map: knu_campus_flat
+robot: {initial_battery_pct: 100, capacity: 2}
+expected:            # 킥보드별 예상 처리 (check_knu_runs.py 가 비교)
+  - {id: 3, order: 1, dest: general, zone: P18, reasons: ["넘어짐", "불법 주차"]}
+scooters:            # id = AprilTag id. model: false 면 요청만 오고 실물 없음, spawn_at: 등장 시각(s)
+  - {id: 3, x: 378.28, y: -122.47, yaw_deg: 147.4, tilt_deg: 90, battery_pct: 62}
+  # 캠퍼스 필드: fault, slot, charging, silent, false_report
+events:              # fall | stand | battery | move | rent | return | obstacle | remove_obstacle | pedestrian
+  - {t: 10, id: 3, type: fall}   # 캠퍼스: report | fault | park | gps_drift | stand_fault | zone_closed | robot_fault, after_drop: N
+params: {}           # (선택) 노드 파라미터 덮어쓰기: params.<노드>.<파라미터>
 ```
 
-요청 조건(펌웨어 판정, 2026-11-15 확정): 기울기 > 45° → `FALLEN`, 주차구역 밖 → `OUT_OF_ZONE`, 배터리 < 20% → `LOW_BATTERY`.
-정확히 45°·20% 는 정상으로 본다. 자동 취소(F13)는 반대 조건(≤ 45°, 구역 안, ≥ 20%)을 모두 만족할 때 (s8 로 확인).
+요청 조건(펌웨어 판정, `scooter_fleet_sim`): 기울기 > 45° → `FALLEN`, 고장 코드 → `BROKEN`, 주차구역(슬롯) 밖 → `OUT_OF_ZONE`, 거치대 6 m 안이지만 슬롯 밖 → `MISALIGNED`, 배터리 < 20% → `LOW_BATTERY`.
+캠퍼스 맵에서 '구역 안' = 거치대 슬롯에 바르게 서 있음 (슬롯 중심 0.4 m, 방향 30° 안). 사용자 신고는 `report` 이벤트로 `OBSTRUCTION`·`REPORTED` 등.
+정확히 45°·20% 는 정상으로 본다. 자동 취소(F13)는 반대 조건을 모두 만족하고 고장이 없을 때.
+
+파라미터 우선순위: `robot_params.yaml` < 맵 설정의 `params.<노드>` < 시나리오 YAML 의 `params.<노드>` < launch 가 정한 값 (`system.launch.py`).
 
 ---
 
 ## 4. 실행 중 확인·조작
 
 ```bash
-ros2 topic echo /robot_status
+ros2 topic echo /ops_status        # 지금 하는 일 · 어디로 · 왜 · 목적지 · 정렬 결과 (JSON)
 ```
 
 ```bash
-ros2 topic echo /queue_status
+ros2 topic echo /robot_status      # 로봇 상태 · 배터리 · 적재 수
 ```
 
 ```bash
-ros2 topic echo /mission_events
+ros2 topic echo /queue_status      # 대기열과 점수
+```
+
+```bash
+ros2 topic echo /mission_events    # 모든 노드의 이벤트 JSON
+```
+
+```bash
+ros2 topic echo /zone_occupancy    # 거치대 슬롯에 서 있는 킥보드
+```
+
+```bash
+ros2 topic echo /admin_alerts      # 관리자 알림 (충전 대기, 스탠드 고장, 수거 불가 …)
 ```
 
 ```bash
@@ -277,32 +326,47 @@ ros2 service call /cancel_request kickboard_interfaces/srv/CancelRequest "{scoot
 ros2 service call /set_config kickboard_interfaces/srv/SetConfig "{return_battery_pct: 30.0, capacity: 2, w_r: -1.0, w_t: 2.0, w_d: -1.0}"
 ```
 
-(음수 = 변경 안 함.) 수동으로 수거 요청 넣기 — 위경도는 `map_config.yaml` 의 기준점 근처:
+(음수 = 변경 안 함.) 수동으로 수거 요청 넣기 — 위경도는 맵 설정의 `gps_origin`(경북대 35.8904, 128.6103) 근처, 거리 제한 `max_range_m`(경북대 1200 m):
 
 ```bash
-ros2 service call /request_collection kickboard_interfaces/srv/RequestCollection "{scooter_id: '9', lat: 37.56649, lon: 126.97802, reason: 1}"
+ros2 service call /request_collection kickboard_interfaces/srv/RequestCollection "{scooter_id: '99', lat: 35.8906, lon: 128.6105, reason: 1}"
 ```
 
+사유 코드(`RequestCollection.srv`): 1 FALLEN, 2 OUT_OF_ZONE, 3 LOW_BATTERY, 4 BROKEN, 5 OBSTRUCTION, 6 REPORTED, 7 MISALIGNED.
 (실물이 없는 ID라 확인 실패 경로를 탄다. 실물이 있는 킥보드는 시나리오 YAML 로 추가한다.)
 
 ---
 
-## 5. 지표 측정 (PRD 7장)
+## 5. 결과 확인과 지표
+
+**시나리오 통과 판정 · 리플레이** (경북대 시나리오): `ops_monitor` 가 실행마다 `~/.ros/kickboard_ops/<시나리오>_<시각>.jsonl` 을 남긴다.
+`run_all_knu.sh` 를 쓰면 끝날 때 자동으로 만든다. 하나씩 돌렸을 때:
 
 ```bash
-ros2 bag record -o bags/s3 /mission_events /robot_status /queue_status
+python3 src/kickboard_sim/scripts/check_knu_runs.py      # 시나리오 YAML 의 expected 와 비교해 통과/부분
+```
+
+```bash
+python3 src/kickboard_sim/scripts/build_ops_replay.py    # 리플레이 -> results/ops_replay.html
+```
+
+**PRD 7장 지표** (`analyze`, rosbag 의 `/mission_events`):
+
+```bash
+ros2 bag record -o bags/k08 /mission_events /robot_status /queue_status
 ```
 
 시나리오가 끝나면 Ctrl+C 후:
 
 ```bash
-ros2 run kickboard_robot analyze bags/s3
+ros2 run kickboard_robot analyze bags/k08
 ```
 
 출력: 수거 성공률, 최대/평균 대기 시간, 도킹 위치·방향 오차, GPS 오차 vs 카메라 보정 후 오차.
-`queue_manager` 시작 로그의 `t_max` 가 점수식의 기아 방지 상한이다 (기본 가중치 10/1/5, d_max 12.8 m → 84 s). 경북대 맵은 100/0.5/1, d_max 1200 m → 3000 s (10장).
+`queue_manager` 시작 로그의 `t_max` 가 점수식의 기아 방지 상한이다: t_max = (w_r × (최대 사유 가중치 4.0 − 최소 1.0) + w_d × d_max) / w_t.
+경북대 맵(100 / 0.5 / 1, d_max 1200 m) → 3000 s. `robot_params.yaml` 기본값(10 / 1 / 5, d_max 12.8 m) → 94 s.
 
-단위 테스트:
+단위 테스트 (일부 테스트는 rclpy 가 있어야 돈다):
 
 ```bash
 cd src/kickboard_robot && python3 -m pytest -q test/
@@ -313,15 +377,14 @@ cd src/kickboard_robot && python3 -m pytest -q test/
 ## 6. Nav2 모드
 
 1. `sudo apt install ros-humble-navigation2 ros-humble-nav2-bringup`
-2. 지도는 world 에서 바로 생성해 두었다 (`maps/kickboard_world.*`). world 를 고치면 `scripts/generate_map.py` 의 `OBSTACLES` 를 맞추고 다시 생성한다.
-3. 실행:
+2. 실행:
 
 ```bash
-ros2 launch kickboard_sim bringup.launch.py nav:=nav2 scenario:=s7_obstacle rviz:=true start_delay:=15
+ros2 launch kickboard_sim bringup.launch.py nav:=nav2 scenario:=k08 map:=local rviz:=true start_delay:=15
 ```
 
-AMCL 초기 위치는 `nav2_params.yaml` 의 `initial_pose` (= `map_config.yaml` 의 `robot_spawn`) 로 자동 설정된다.
-**Nav2 모드는 이 VM에 Nav2가 없어 아직 실행해 보지 못했다** — 파라미터는 튜닝 전 초안이다.
+Nav2 는 맵의 주행 지도(`maps/<맵>.yaml`)와 `config/nav2_params.yaml` 로 뜬다 (`sim.launch.py`).
+**Nav2 모드는 이 VM에 Nav2가 없어 아직 실행해 보지 못했다** — `nav2_params.yaml` 은 예전 실내 맵 기준 초안이고, 자동차식 주행 제약도 반영하지 않았다.
 
 ## 7. 실제 카메라 + AprilTag 모드 (향후 확장)
 
@@ -329,8 +392,9 @@ AMCL 초기 위치는 `nav2_params.yaml` 의 `initial_pose` (= `map_config.yaml`
 > 태그 검출 결과는 정답 위치로 만들고, 그 결과로 확인·위치 보정·도킹 로직을 검증한다.
 > 지표 수치는 "시뮬레이션 검출 기준"으로 표기한다. 아래 모드는 지우지 않고 향후 확장용으로 남긴다.
 
-현재 킥보드·충전소 모델의 태그 자리는 흰 패널이다. `perception:=apriltag` 를 쓰려면:
-1. tag36h11 이미지(킥보드 1~99, 충전소 100)를 텍스처로 만들어 `gz_utils.scooter_sdf()` 와 `charging_station/model.sdf` 의 `tag` visual 에 입힌다.
+태그 ID 는 킥보드 면마다 다르다: `킥보드 번호 + 150 × 면 번호(0~3)` (`collector_logic.face_tag_id`). 충전소 태그는 100.
+지금 킥보드·충전소 모델에는 실제 tag36h11 텍스처가 없다. `perception:=apriltag` 를 쓰려면:
+1. 면마다 tag36h11 이미지를 텍스처로 만들어 `gz_utils.scooter_sdf()` 와 충전소 모델에 입힌다.
 2. `apriltag_adapter.py` 의 `normal_axis_sign` 을 실제 태그 프레임 방향에 맞춘다.
 3. `ros2 launch kickboard_sim bringup.launch.py perception:=apriltag`
 
@@ -338,35 +402,98 @@ AMCL 초기 위치는 `nav2_params.yaml` 의 `initial_pose` (= `map_config.yaml`
 
 ## 8. 맵 바꾸기
 
-맵에 종속된 값은 `config/map_config.yaml` 한 곳에 있다: GPS 기준점, 로봇 스폰(=도킹) pose, 충전소 태그 pose,
-주차구역 폴리곤. 새 world 를 쓰면 이 파일과 `scripts/generate_map.py`, 시나리오의 킥보드 좌표만 고친다.
+맵 하나 = world SDF + 주행 지도(+ 물리 지도 `_lidar`) + 맵 설정 (`launch/map_utils.py`).
 
-## 9. 역할 분담과 다음 할 일 (2026-11-12 조정)
+| 맵 | 파일 | 만드는 스크립트 |
+|---|---|---|
+| `knu_campus` / `knu_campus_flat` | `worlds/<맵>.sdf`, `maps/<맵>.yaml`, `maps/<맵>_lidar.yaml`, `config/maps/<맵>.yaml`, `maps/knu_campus.json` | `scripts/build_knu_campus.py` |
+| `knu_k00` ~ `knu_k32` (`map:=local`) | 같은 형식, 시나리오마다 | `scripts/build_scenario_worlds.py` |
+| `street`, `street_cs` | 같은 형식 | `scripts/build_env.py` |
+| `street_extended`, `campus_extended` | 같은 형식 (확장 프로필) | `scripts/build_extended_env.py` |
+| `kickboard_world` (기본, 실내 10 × 8 m) | `worlds/kickboard_world.sdf`, `maps/kickboard_world.yaml`, `config/map_config.yaml` | `scripts/generate_map.py` (지도만) |
+
+맵에 종속된 값(GPS 기준점, 로봇 스폰(=도킹) pose, 충전소 태그 pose, 주차·충전 구역과 슬롯, `mission_variant`, 맵별 노드 파라미터 `params`)은 맵 설정 yaml 한 곳에 있다.
+지금 시나리오(k00~k32)는 경북대 맵만 쓴다. 다른 맵은 남아 있지만 이를 쓰는 시나리오가 저장소에 없다.
+
+## 9. 역할 분담 (2026-11-12 조정, 파일은 현재 코드 기준)
 
 PRD 8장의 역할을 다음처럼 조정했다.
 - 미션(D)에서 주행을 떼어 C로 만들었다. 도킹(`dock_controller`)도 정밀 주행이라 C가 맡는다.
 - 인식은 실제 카메라 대신 시뮬레이션 검출기를 유지하므로 (7장), `sim_tag_detector` 는 다른 시뮬 센서처럼 A가 맡는다. 수거 절차(`collector`)는 미션 흐름의 일부라 D가 맡는다.
 - D와 E는 "만드는 사람"과 "확인하는 사람"으로 나눈다. D는 판단 로직과 수거 절차를 만든다. E는 인터페이스를 관리하고, 전체가 맞물려 도는지 확인하며, 숫자로 증명한다.
-- E는 팀장(기술 리드)을 겸한다. 전체를 보는 자리라 일정·범위 결정·역할 사이 조율을 함께 맡고, 매주 회귀 결과를 그대로 진행 점검 자료로 쓴다.
+- E는 팀장(기술 리드)을 겸한다. 전체를 보는 자리라 일정·범위 결정·역할 사이 조율을 함께 맡는다.
 
-| 역할 | 맡는 파일 | 다음 할 일 |
-|---|---|---|
-| A. 시뮬 환경·시나리오·데모 영상 | `kickboard_sim/` (world·모델·launch·`gz_bridge.yaml`·`map_config.yaml`·시나리오), `scooter_fleet_sim.py`, `arm_loader.py`, `status_panel.py`, `sim_tag_detector.py`, `fake_base.py`, `apriltag_adapter.py`(보류, 7장) | 수업 맵 적용, 로봇팔 동작 다듬기, `sim_tag_detector` 현실화(벽·킥보드 가림, 넘어진 킥보드의 태그 방향), s7 장애물 정보를 C에 제공하는 부분 확인, 발표 데모 영상 촬영·편집(시나리오는 E가 선정) |
-| B. 요청·대기열 | `request_gateway.py`, `geo.py`, `queue_logic.py`, `queue_manager.py`, README·git (PRD는 E) | 요청 임계값(45°, 15%) 확정, `w_r·w_t·w_d` 실험(s5), RViz 마커 다듬기, 문서·git·빌드 관리 |
-| C. 주행·도킹 | `nav_bridge.py`, `planner.py`, `motion.py`, `sim_lidar.py`, `sim_localizer.py`, `dock_controller.py`, `config/nav2_params.yaml` | s7 장애물이 `sim_lidar` 에 잡히게 해서 회피 검증, Nav2를 쓰기로 정하면 설치·튜닝, 좁은 곳 회전 시 모서리 접촉 줄이기, 도킹 오차를 Gazebo 실제 위치로 측정 |
-| D. 미션 | `mission_manager.py`, `collector.py`, `battery_manager.py`, `drop_zones.py` | 실패 경로(확인 실패, 하역 실패, 도킹 3회 실패, 주차 자리 부족) 검증, `/battery_low`·`/admin_alerts` 처리 결정, `capacity` 기본값(코드 3, 설정 4) 정리, F16·F17 |
-| E. 기술 리드 (인터페이스·통합 검증·일정) | `kickboard_interfaces/`, `analyze.py`, `kickboard_robot/test/`, PRD | 인터페이스 리뷰 후 11주차 동결(이후 변경 창구), 매주 s1~s9 회귀 실행과 담당자 통보, `analyze` 로 지표 측정해 10장 검증표 갱신(s3·s9 재측정), 발표 데모 시나리오 선정·rosbag, 추가 개발 기술 조사(실제 카메라 인식, Nav2 등)와 채택·보류 결정, 주간 회의·발표(12월 초) 역산 일정 관리, PRD를 실제 구현에 맞게 유지 |
+| 역할 | 맡는 파일 (`src/kickboard_robot/kickboard_robot/` 기준) |
+|---|---|
+| A. 시뮬 환경·시나리오·데모 영상 | `kickboard_sim/` (world·모델·launch·맵 설정·시나리오·scripts), `scooter_fleet_sim.py`, `arm_loader.py`, `status_panel.py`, `sim_tag_detector.py`, `fake_base.py`, `gz_utils.py`, `terrain.py`, `ops_monitor.py`, `apriltag_adapter.py`(보류, 7장) |
+| B. 요청·대기열 | `request_gateway.py`, `geo.py`, `queue_logic.py`, `queue_manager.py`, README·git (PRD는 E) |
+| C. 주행·도킹 | `nav_bridge.py`, `kinematic_planner.py`, `reeds_shepp.py`, `campus_nav.py`, `planner.py`, `occupancy.py`, `surface.py`, `motion.py`, `sim_lidar.py`, `sim_localizer.py`, `dock_controller.py`, `config/nav2_params.yaml` |
+| D. 미션 | `mission_manager.py`, `mission_manager_campus.py`, `mission_manager_station.py`, `mission_logic.py`, `collector.py`, `collector_logic.py`, `battery_manager.py`, `drop_zones.py` |
+| E. 기술 리드 (인터페이스·통합 검증·일정) | `kickboard_interfaces/`, `analyze.py`, `kickboard_robot/test/`, `tools/`, `.github/`, PRD |
+
+가공부 파일(`*_logic.py`)과의 관계는 [CONTRIBUTING.md](CONTRIBUTING.md), [docs/PIPELINE.md](docs/PIPELINE.md). 11-12 당시의 "다음 할 일" 표는 부록 A.
 
 공통 규칙
 - msg·srv·action 변경은 E를 거치고, 영향받는 담당과 같은 날 반영한다. `mission_manager` 가 쓰는 것을 바꿀 때는 D도 확인한다. E는 변경 요청에 하루 안에 답한다.
-- `mission_manager.py` 는 D만 고친다. 다른 사람은 D에게 요청한다.
-- `/cmd_vel` 은 nav_bridge·dock_controller(C)와 collector(D)가 함께 쓴다. 두 노드가 동시에 보내지 않는다.
+- `mission_manager*.py` 는 D만 고친다. 다른 사람은 D에게 요청한다.
+- `/cmd_vel` 은 nav_bridge·dock_controller(C), collector·mission_manager(D, 도크 후진 등), arm_loader(A, 하차 끝 후진)가 함께 쓴다. 동시에 보내지 않는다.
 - E는 회귀 테스트에서 찾은 문제를 담당자에게 알리고, 남의 코드를 직접 고치지 않는다.
-- 두 역할에 걸친 일은 한 명이 맡고 다른 한 명이 확인한다 (예: s7 은 C가 작업, A가 확인). 누가 맡을지 애매하면 E가 정한다.
+- 두 역할에 걸친 일은 한 명이 맡고 다른 한 명이 확인한다. 누가 맡을지 애매하면 E가 정한다.
 - 범위를 넓히는 일(Nav2, 실제 카메라, 새 기능)은 E의 조사 결과를 보고 주간 회의에서 채택·보류를 정한다.
-- 코드를 공유하기 전에 각자 s1 을 돌려 통과를 확인한다.
+- 코드를 공유하기 전에 각자 짧은 시나리오(예: k03 k04 k07, kinematic)를 돌려 통과를 확인한다 (KNU_COMMANDS.md 3번).
 
-## 10. 검증 결과 (2026-11-10, 초안 기준)
+## 10. 알려진 한계
+
+- **라이다**: 개발 VM(ogre1)에서 Gazebo gpu_lidar 는 모든 빔에 최소값 0.12 m 만 내서 쓸 수 없다. `sim_lidar` 가 정적(물리) 지도 + 킥보드 정답 위치·기울기 +
+  시나리오 장애물·보행자(`/sim/obstacles`)로 360 빔을 쏴서 `/scan` 을 만든다 (gz·kinematic 공통, 경북대 맵 사거리 12 m).
+  x86 + ogre2 PC 에서는 `gz_bridge.yaml` 에 /scan 을 다시 넣고 sim_lidar 를 빼면 실제 센서로 돌아간다.
+  라이다 위치는 코드에서 (0.86, 0, 1.04) 로 처리하지만 모델 외형은 y −0.48 이다 (`docs/FIX_LIST.md` 12번).
+- **위치 추정**: `nav:=simple` + Gazebo 에서는 `sim_localizer` 가 Gazebo 정답 위치로 map→odom 을 계속 보정한다 (완벽한 AMCL 가정). kinematic 모드는 정적 TF.
+- **주행**: 자동차식(뒤축 회전, 최소 회전 반경 1.8 m, 제자리 회전 없음). 경로는 Hybrid A* + Reeds-Shepp (`kinematic_planner.py`), 큰 지도는 `campus_nav` 큰 경로 + 로봇 주변 70 m 창.
+  계획이 안 되면 짧게 직진·후진해 자리를 바꾼 뒤 다시 계획하고, 두 번 실패하면 standoff 목표는 도착 방향 제약을 푼다.
+  지도가 없거나 `kinematic_planning: false` 면 예전 방식(`motion.GoToController`)으로 간다. 전방 `obstacle_stop_dist`(0.15 m) 안에 장애물이 있으면 안전장치로 멈춘다.
+- **인식**: `sim_tag_detector` 는 가림(occlusion)을 고려하지 않는다. 카메라 보정 위치는 태그 면에서 면별 고정 거리만큼 안쪽을 중심으로 근사한다.
+- **적재·하차**는 **시각화용 운동학 애니메이션**이다. 관절은 Gazebo 관절 제어기로 실제로 움직이지만, 킥보드는 충돌체 없는 복사본(`cargo_<id>`)으로 바뀌고
+  `arm_loader` 가 위치를 옮긴다. 집기 성공 여부나 무게는 시뮬레이션하지 않는다.
+- **도킹**: 기본 `snap` 모드는 시뮬레이터에서 자리를 맞춘다 (3-1).
+- 물리 스텝·RTF 를 올리면(`rtf:=4` 이상) PC 에 따라 로봇이 경로를 벗어나거나 멈칫거릴 수 있다. 그때는 `rtf` 를 낮춘다.
+- Gazebo 에서만 드러나는 남은 문제와 수정 기록은 [docs/FIX_LIST.md](docs/FIX_LIST.md).
+
+**코드에 남은 이전 시나리오 흔적 (동작 안 함)**: `config/scenarios/`(s1~s19)는 2026-11-25 삭제됐지만 다음은 아직 그 폴더를 찾는다 —
+`run_gazebo.sh`, `run_all_gazebo.sh`, `tools/run_scenarios.py`, `scripts/check_env.py` 의 `--all`·시나리오 이름 인자, `extended.launch.py` 의 s1~s9 위임.
+경북대 시나리오는 `run_all_knu.sh`(= `scripts/run_knu_scenarios.py`) 를 쓴다.
+
+## 11. 앞으로의 작업 규칙 (2026-11-17)
+
+1. **작업 시작 전에 최신 main 을 받는다.** `git pull origin main` (자기 role 브랜치에서)
+2. **하루 이상 PC 에만 두지 않는다.** 작업 단위가 끝나면 커밋하고 push.
+3. **main 에는 PR 로만 합친다.** 자기 role 브랜치 → main 으로 PR, 병합 관리자가 확인 후 병합. 주 1~2회 이상.
+4. **다른 담당자 파일은 직접 고치지 않는다.** 필요하면 담당자에게 요청하거나, 그 담당자 브랜치로 PR.
+5. **커밋 전에 `git status`, `git diff` 로 확인한다.** 줄바꿈 변경, 테스트용 코드가 섞이지 않게.
+6. Windows 사용자는 한 번 설정: `git config --global core.autocrlf input`
+
+CI(`.github/workflows/ci.yml`)는 2026-11-25 부터 자동 실행을 껐다. 필요하면 GitHub Actions 탭 → ci → 'Run workflow' 로 직접 실행한다
+(빌드 → 단위 테스트 → 벤치마크 → kinematic 경북대 시나리오 k03·k04·k07).
+
+---
+
+# 부록: 이전 기록
+
+아래는 날짜별 기록이다. 당시 코드·시나리오(실내 `kickboard_world` 의 s1~s9 등) 기준이며, 그 시나리오 파일은 2026-11-25 삭제되어 지금은 다시 돌릴 수 없다.
+
+## 부록 A. 역할별 다음 할 일 (2026-11-12 당시)
+
+| 역할 | 다음 할 일 |
+|---|---|
+| A | 수업 맵 적용, 로봇팔 동작 다듬기, `sim_tag_detector` 현실화(벽·킥보드 가림, 넘어진 킥보드의 태그 방향), s7 장애물 정보를 C에 제공하는 부분 확인, 발표 데모 영상 촬영·편집(시나리오는 E가 선정) |
+| B | 요청 임계값(45°, 15%) 확정, `w_r·w_t·w_d` 실험(s5), RViz 마커 다듬기, 문서·git·빌드 관리 |
+| C | s7 장애물이 `sim_lidar` 에 잡히게 해서 회피 검증, Nav2를 쓰기로 정하면 설치·튜닝, 좁은 곳 회전 시 모서리 접촉 줄이기, 도킹 오차를 Gazebo 실제 위치로 측정 |
+| D | 실패 경로(확인 실패, 하역 실패, 도킹 3회 실패, 주차 자리 부족) 검증, `/battery_low`·`/admin_alerts` 처리 결정, `capacity` 기본값 정리, F16·F17 |
+| E | 인터페이스 리뷰 후 11주차 동결(이후 변경 창구), 매주 회귀 실행과 담당자 통보, `analyze` 로 지표 측정해 검증표 갱신, 발표 데모 시나리오 선정·rosbag, 추가 개발 기술 조사(실제 카메라 인식, Nav2 등)와 채택·보류 결정, 주간 회의·발표(12월 초) 역산 일정 관리, PRD를 실제 구현에 맞게 유지 |
+
+(현재 코드 기준 참고: 킥보드 배터리 기준은 20%로 확정, `capacity` 는 코드 기본값 3 · `robot_params.yaml` 2 · 경북대 시나리오 2. 시나리오 장애물은 `/sim/obstacles` 로 `sim_lidar` 에 반영됨.)
+
+## 부록 B. 검증 결과 (2026-11-10, 실내 맵 s1~s8)
 
 kinematic 모드에서 시나리오별로 돌리고 `analyze` 로 계산한 값이다. s1·s3 은 Gazebo(Harmonic)에서도 돌렸다.
 
@@ -406,7 +533,7 @@ t_max 가 보장하는 것은 "1번보다 t_max 이상 늦게 들어온 요청�
 - 세 번 모두 4번 (−3.0, −2.6) 은 경로가 없어 `NEEDS_HUMAN` → 수거 6/7. 주행(C) 확인 필요.
 - `w_d` 를 낮추면 먼 곳을 오가는 시간이 늘어 모든 지표가 나빠졌다. `w_t`=2 는 1번을 16 s 빨리 뽑지만 평균 대기가 25 s 늘었다.
 
-### 경북대 맵 대기열 가중치 (2026-11-23, B)
+### 경북대 맵 대기열 가중치 (2026-11-23, B) — 현재 맵 설정에 반영됨
 
 결론: **경북대 맵(`knu_campus`, `knu_campus_flat`, `knu_k00`~`knu_k32`)은 `w_r` 100 / `w_t` 0.5 / `w_d` 1, `d_max` 1200 m 를 쓴다.**
 교실 맵(s1~s9)은 기본값 10 / 1 / 5 그대로다. 맵 설정의 `params.queue_manager` 가 덮어쓴다.
@@ -437,32 +564,13 @@ t_max 가 보장하는 것은 "1번보다 t_max 이상 늦게 들어온 요청�
 - 사용자 신고(`OBSTRUCTION`, `REPORTED`)가 끼면 가중치가 높은 사유를 남긴다. 예전에는 넘어진 킥보드에 신고(2.0)가 들어오면 넘어짐(3.0)이 신고로 덮여 순위가 내려갔다.
 - 신고 위치는 GPS 오차가 커서, 이미 들어온 요청의 위치를 덮지 않는다.
 
-## 11. 알려진 한계 (초안)
 
-- `nav:=simple` 주행 (`nav_bridge` + `planner.py`): 0.1 m 격자 코스트맵 = 정적 지도(벽·선반·기둥·충전소)
-  + 라이다로 본 장애물(킥보드 등; 빔이 지나간 칸은 비우고 맞은 칸은 60초 기억). 장애물에서 로봇 반폭 0.47 m 안은
-  통과 불가, 1.1 m(로봇을 덮는 원 0.98 m + 격자 오차)까지는 비용을 높여 되도록 피한다. A* 경로를 1초마다(새 장애물이 경로를 막으면 즉시)
-  다시 계획한다. 접근·정렬 목표는 목표 둘레에서 장애물과 1.1 m 이상 떨어진 빈 자리로 고른다 (거기서 제자리 회전해도 안 닿게).
-  라이다: 이 VM(ogre1)에서 Gazebo gpu_lidar 는 모든 빔에 최소값 0.12 m 만 내서 쓸 수 없다 (예전부터 그랬음 — 그래서
-  옛 '전방 정지' 안전장치도 실제로는 동작하지 않았다). `sim_lidar` 가 정적 지도 + 킥보드 정답 위치·기울기로 360 빔을
-  쏴서 /scan 을 만든다 (sim_tag_detector 가 카메라를 흉내 내는 것과 같은 방식). x86 + ogre2 PC 에서는
-  gz_bridge.yaml 에 /scan 을 다시 넣고 sim_lidar 를 빼면 실제 센서로 돌아간다.
-  전방 0.15 m 안에 장애물이 있으면 안전장치로 멈춘다.
-- 물리 스텝은 10 ms 다 (`/clock` 100 Hz). 더 정밀한 접촉이 필요하면 world 의 `max_step_size` 를 줄이되 CPU 가 늘어난다.
-- `nav:=simple` + Gazebo 에서 위치 추정은 `sim_localizer` 가 Gazebo 정답 위치로 map→odom 을 계속 보정한다 (완벽한 AMCL 가정).
-  1.7 m 로봇은 부딪히거나 미끄러지면 오도메트리가 수 m 어긋났기 때문 (실측 2.7 m). kinematic 모드는 정적 TF.
-- `sim_tag_detector` 는 가림(occlusion)을 고려하지 않는다. 넘어진 킥보드도 서 있을 때와 같은 면 배치로 본다.
-- 카메라 보정 위치는 태그 면에서 고정 거리(0.2 m)만큼 안쪽을 중심으로 근사한다.
-- 로봇팔 적재는 **시각화용 운동학 애니메이션**이다. 팔 관절은 Gazebo 관절 제어기로 실제로 움직이지만,
-  킥보드는 집는 순간 충돌체 없는 복사본(`cargo_<id>`)으로 바뀌고 `arm_loader` 가 매 주기(25 Hz) 집게·적재함 위치로 옮긴다.
-  집기 성공 여부나 무게는 시뮬레이션하지 않는다. 넘어진 킥보드는 들어 올리는 동안 회전을 보간해 세운다.
-- 로봇이 1.7 x 0.9 m 라 제자리 회전 반경이 ~1 m 다. 경로는 장애물과 1.1 m 를 되도록 지키지만, 좁은 곳에서는
-  0.47 m 까지 붙을 수 있어 회전 중 모서리가 닿을 수 있다. s5 의 킥보드 위치는 도킹 자리에서 회전할 수 있도록 옮겼다.
+## 부록 C. 통합 현황 (2026-11-17 · 11-23 · 11-25 병합 기록)
 
+12-0 은 11-23~25 병합, 12-1 ~ 12-4 는 11-17 병합 당시 기록이다 (12-3 의 빠진 파일은 대부분 11-23 병합으로 들어옴).
 
-## 12. 통합 현황과 협업 규칙 (2026-11-17 · 11-23 갱신, 병합 관리)
-
-12-0 은 11-23 병합, 12-1 ~ 12-4 는 11-17 병합 당시 기록이다 (12-3 의 빠진 파일은 대부분 11-23 병합으로 들어옴).
+> 이후 바뀐 것 (현재 코드): 경로 계획은 11-27 자동차식(뒤축 회전, 최소 회전 반경 1.8 m, 제자리 회전 없음) + Reeds-Shepp 로 바뀌었다 (`kinematic_planner.py`, `docs/PLAN_CARLIKE_DRIVING.md`).
+> 아래 '운동학 제약 경로 계획 (11-25)' 의 Dubins·0.8 m·`pivot_at_ends` 는 당시 값이다. 로봇 모델도 SCOOTOVER v19 (적재 2칸)로 바뀌었다.
 
 ### 12-0. 2026-11-23 병합 (role_A · B · C · D 전부)
 
@@ -584,11 +692,3 @@ ROS 가 없는 환경에서 확인할 수 있는 것만 돌렸다. **Gazebo/ROS 
 2. **B·C: s5 의 `no path`.** B 의 가중치 실험에서 4번 (−3.0, −2.6), 원래 s5 1번 (3.5, −3.0) 까지 경로가 없었다. C 의 대각선 통과 금지가 들어간 지금 main 에서 다시 확인.
 3. **A · 확장 프로필 중 기준 결정** (12-3 마지막 항목).
 
-### 12-5. 앞으로의 작업 규칙
-
-1. **작업 시작 전에 최신 main 을 받는다.** `git pull origin main` (자기 role 브랜치에서)
-2. **하루 이상 PC 에만 두지 않는다.** 작업 단위가 끝나면 커밋하고 push.
-3. **main 에는 PR 로만 합친다.** 자기 role 브랜치 → main 으로 PR, 병합 관리자가 확인 후 병합. 주 1~2회 이상.
-4. **다른 담당자 파일은 직접 고치지 않는다.** 필요하면 담당자에게 요청하거나, 그 담당자 브랜치로 PR.
-5. **커밋 전에 `git status`, `git diff` 로 확인한다.** 줄바꿈 변경, 테스트용 코드가 섞이지 않게.
-6. Windows 사용자는 한 번 설정: `git config --global core.autocrlf input`

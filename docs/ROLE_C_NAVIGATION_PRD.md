@@ -1,5 +1,7 @@
 # C 주행·도킹 개선 PRD
 
+> **현재(12월) 메모:** 11-17 기준 문서다. 이때의 s1·s5 시나리오(`config/scenarios/`)는 11-25 에 지워졌고, 주행은 11-27 에 자동차식(Hybrid A* + Reeds-Shepp, `kinematic_planner`)으로 바뀌었다. 지금 동작은 [README.md](../README.md) 를 본다.
+
 - 작성일: 2026-11-17
 - 상태: 1차 구현 및 kinematic s1 검증 완료. s5 문제 조사 결과와 남은 협업 항목은 변경 보고서에 기록한다.
 - 기준: 현재 role_C = main 5c92abe, README 9·12장, 11월 17일 회의록
