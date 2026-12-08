@@ -1276,7 +1276,7 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <tr><td><code>kickboard_world</code></td><td>기본 맵 (실내 10 × 8 m)</td><td><code>generate_map.py</code> (지도만)</td></tr>
 </tbody></table>
 <p><b>확장 프로필</b>은 별도 launch(<code>extended.launch.py</code>), 노드(<code>extended_*.py</code>), 시나리오(<code>config/scenarios_extended/</code> 의 s10~s19: 파손 킥보드, 야간 수거, 보행자 회피, GPS 음영, 과적, 도킹 실패, 미끄러운 노면, 이동 중 취소 등)로 이루어진 묶음입니다. 기본값이 Gazebo + Nav2 이고, 수거·주행 클래스가 따로라 자동차식 주행 변경이 들어가 있지 않습니다 (제자리 회전을 씀).</p>
-<pre><code>src/kickboard_sim/scripts/run_extended.sh s10_damaged_kickboard     <span class="c"># s10~s19 만 있음 (s1~s9 는 오류로 멈춤)</span></code></pre>
+<pre><code>src/kickboard_sim/scripts/run_extended.sh s10_damaged_kickboard     <span class="c"># 인자는 config/scenarios_extended/ 의 s10~s19 파일 이름</span></code></pre>
 
 <div class="adm warn"><b class="t">지도 해상도 주의</b><p>0.25 m 지도에서는 도크 문기둥 같은 얇은 구조물을 얇게 그려야 합니다. 두껍게 그리면 도크 출발이나 경로가 막힙니다.</p></div>
 </article>
