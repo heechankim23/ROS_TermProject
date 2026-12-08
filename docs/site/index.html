@@ -1435,7 +1435,7 @@ cd src/kickboard_robot &amp;&amp; python3 -m pytest -q test/ &amp;&amp; cd -
 python3 tools/bench_logic.py                      <span class="c"># 가공부를 고쳤으면 전후 비교</span>
 ./run_all_knu.sh --kinematic k03 k04 k07          <span class="c"># 빠른 확인 (CI 와 같은 3개)</span>
 ./run_all_knu.sh --gui --rtf 4                    <span class="c"># 전체 (Gazebo, k00~k32)</span></code></pre>
-<p>CI(<code>.github/workflows/ci.yml</code>)는 빌드 → 단위 테스트 → 벤치마크 → kinematic 시나리오 3개(k03, k04, k07)를 돕니다. 2026-11-25 부터 자동 실행은 꺼져 있어, 필요하면 저장소 Actions 탭에서 직접 실행합니다. Gazebo 시나리오는 CI 에서 돌리지 않으니 각자 PC 에서 확인합니다.</p>
+<p>CI(<code>.github/workflows/ci.yml</code>)는 빌드 → 단위 테스트 → 벤치마크 → kinematic 시나리오 3개(k03, k04, k07)를 돕니다.</p>
 
 </article>
 
