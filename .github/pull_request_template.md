@@ -9,7 +9,7 @@
 ## 확인한 것
 - [ ] `cd src/kickboard_robot && python3 -m pytest -q test/` 통과
 - [ ] 가공부를 바꿨으면 `python3 tools/bench_logic.py` 전후 수치 (아래에 붙이기)
-- [ ] 관련 시나리오 `python3 tools/run_scenarios.py <시나리오> [--sim kinematic]` 통과
+- [ ] 관련 시나리오 `./run_all_knu.sh [--kinematic] <시나리오...>` 통과 (예: `--kinematic k03 k04 k07`)
 
 ## 전후 비교
-<!-- bench_logic, run_scenarios summary.md, KICKBOARD_PROFILE 로그 중 해당하는 것 -->
+<!-- bench_logic, results/knu_*/summary.txt, KICKBOARD_PROFILE 로그 중 해당하는 것 -->

@@ -1,5 +1,7 @@
 # C 주행 개선 결과 — 2026-11-17
 
+> **현재(12월) 메모:** 11-17 기준 기록이다. 그 뒤 주행이 자동차식(Hybrid A* + Reeds-Shepp)으로 바뀌었고 `config/scenarios/`(s1~s19)는 지워졌다. 지금 동작은 [README.md](../README.md) 를 본다.
+
 ## 1. 변경 요약
 
 작업 브랜치: role_C. 최신 main 5c92abe 위에서 작업했다. commit·push는 하지 않았다.

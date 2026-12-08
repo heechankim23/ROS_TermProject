@@ -1,13 +1,17 @@
 # 확장 시나리오 프로필 — 기존 9개 + 신규 10개
 
-원본 `config/scenarios/`의 s1~s19와 기존 제어 노드는 변경하지 않았다. 새 프로필은 원본 s1~s9와 이 폴더의 새 s10~s19를 묶은 **19개 실행 목록**이다. 두 프로필을 합친 전체 저장소에는 29개의 서로 다른 시나리오 YAML이 있다. 기존 실행은 `bringup.launch.py`, 새 실행은 `extended.launch.py`를 사용한다. 기존 s10~s19도 이전 명령으로 실행할 수 있다.
+> **현재 코드 기준 (2026-11-25 이후)**: 원본 `config/scenarios/`(s1~s19)는 삭제됐다. 이 폴더의 신규 s10~s19 와 `extended.launch.py` 는 남아 있다.
+> `manifest.json` 의 `legacy`(s1~s9)는 `extended.launch.py` 가 `bringup.launch.py` 로 넘기는데, `bringup.launch.py` 는 이제 `config/scenarios_knu/` 에서만 시나리오를 찾으므로 **s1~s9 는 실행되지 않는다**.
+> 아래 본문은 프로필을 만들 당시(11-16) 기준이다.
+
+원본 `config/scenarios/`의 s1~s19와 기존 제어 노드는 변경하지 않았다. 새 프로필은 원본 s1~s9와 이 폴더의 새 s10~s19를 묶은 **19개 실행 목록**이다. 기존 실행은 `bringup.launch.py`, 새 실행은 `extended.launch.py`를 사용한다.
 
 ## 빌드 및 실행
 
 Ubuntu 22.04 / ROS 2 Humble / Gazebo Harmonic / ros_gz 환경에서 실행한다. 기존 ros_gz overlay가 있다면 그 환경도 먼저 source한다.
 
 ```bash
-cd /home/haein/lecture_2026_2/Ros_TermProject/my_ws
+cd ~/ROS_TermProject          # 워크스페이스 (clone 한 위치)
 source /opt/ros/humble/setup.bash
 colcon build --symlink-install --packages-select kickboard_interfaces kickboard_robot kickboard_sim
 source install/setup.bash
@@ -23,8 +27,8 @@ Nav2가 없다면 우분투에 `ros-humble-navigation2`, `ros-humble-nav2-bringu
 ros2 launch kickboard_sim extended.launch.py scenario:=s12_clustered_blockage sim:=gazebo nav:=nav2 map:=campus_extended
 # 물리 없이 빠른 상태 머신 확인
 ros2 launch kickboard_sim extended.launch.py scenario:=s15_overload_weight sim:=kinematic nav:=simple arm:=false
-# 기존 s1은 원본 launch로 위임: 기존 동작·설정 유지
-ros2 launch kickboard_sim extended.launch.py scenario:=s1_single sim:=gazebo nav:=simple
+# 기존 s1은 원본 launch로 위임하도록 되어 있지만, 원본 s1~s9 가 삭제되어 지금은 실행되지 않는다
+# ros2 launch kickboard_sim extended.launch.py scenario:=s1_single sim:=gazebo nav:=simple
 ```
 
 ## 신규 10개 개별 실행
@@ -91,7 +95,7 @@ python3 src/kickboard_sim/scripts/build_extended_env.py
 
 ## 현재 검증 범위와 한계
 
-Windows에서 Python 3.10 문법 호환 검사, 맵·SDF XML 파싱, 10개 스폰 접근점, 원본 SHA-256 보존, 정책·상태 전이 및 ROS 비의존 기존 테스트를 실행했다. **Gazebo/ROS 프로세스 실행은 WSL E_ACCESSDENIED로 수행하지 못했다. colcon 빌드, Nav2 lifecycle, 물리 주행 성공은 미검증이다.** ROS 모듈이 필요한 기존 위치 추정 테스트 1개는 로컬 실행에서 제외했다.
+Windows에서 Python 3.10 문법 호환 검사, 맵·SDF XML 파싱, 10개 스폰 접근점, 원본 SHA-256 보존, 정책·상태 전이 및 ROS 비의존 기존 테스트를 실행했다. **Gazebo/ROS 프로세스 실행은 WSL E_ACCESSDENIED로 수행하지 못했다 (작성 당시). colcon 빌드, Nav2 lifecycle, 물리 주행 성공은 미검증이다.** ROS 모듈이 필요한 기존 위치 추정 테스트 1개는 로컬 실행에서 제외했다.
 
 파손은 선언된 결함 플래그와 색상 표현이며 실제 파단 물리 모델이 아니다. 중량은 시나리오의 선언 질량으로 사전 입장 제어하며 실제 로드셀·적재 동역학이 아니다. 야간 탐색은 모의 태그 가시성 제한이며 렌더링 영상 인식 시험이 아니다. s14는 로봇 GPS/EKF 장애 주입이 아니라 원본 시스템에 존재하는 킥보드 GPS→태그 좌표 보정 시험이다. s16은 정렬 확인 결과 실패 주입이며 도킹 접점 센서 모델은 없다. 마찰 파라미터가 설치된 Harmonic 물리 엔진에서 의도대로 작동하는지는 주행·정지 거리로 확인해야 한다. 이 구분을 유지하여 모의 성공을 실제 센서·안전 성능으로 보고하지 않는다.
 

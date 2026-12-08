@@ -1,11 +1,11 @@
 # 경북대 캠퍼스 킥보드 수거 로봇 — 실행 명령 정리
 
-모든 명령은 워크스페이스 `~/lecture_2026_2/Ros_TermProject/my_ws` 에서 실행한다.
+모든 명령은 워크스페이스(clone 한 `ROS_TermProject` 폴더) 안에서 실행한다. 아래 `cd` 경로는 자기 PC 의 위치로 바꾼다.
 
 ## 1. 준비 (터미널을 열 때마다)
 
 ```bash
-cd ~/lecture_2026_2/Ros_TermProject/my_ws
+cd ~/ROS_TermProject          # clone 한 위치
 source /opt/ros/humble/setup.bash
 source install/setup.bash
 ```
@@ -87,6 +87,10 @@ colcon build --packages-select kickboard_interfaces kickboard_robot kickboard_si
 | `--full` | 작은 world 대신 캠퍼스 전체 world (무거움) |
 | `--grace S` | 로봇이 대기로 돌아온 뒤 S 초 동안 새 일이 없으면 다음으로 (기본 200). 빨리 넘기려면 `--grace 60` |
 | `--limit S` | 시나리오당 최대 S 초 (기본 3600). k16 처럼 큰 시나리오는 `--limit 5400` |
+| `--rviz` | RViz 도 함께 (Gazebo 모드) |
+| `--speed V` | 로봇 최고 속도 m/s 덮어쓰기 (기본 = 맵 설정 1.2) |
+| `--map 이름` | 맵 덮어쓰기 (예: `knu_campus` = 언덕 지형 전체 캠퍼스). `--full` 보다 우선 |
+| `--kinematic` | Gazebo 없이 로직만 (`-j N` 으로 N 개 동시에, `ROS_DOMAIN_ID` 를 나눠 씀) |
 
 - Gazebo 카메라는 로봇을 따라간다. 고정 화면으로 보려면 실행 중 새 터미널에서
   `gz service -s /gui/follow --reqtype gz.msgs.StringMsg --reptype gz.msgs.Boolean --timeout 3000 --req 'data: ""'`
@@ -136,7 +140,8 @@ python3 src/kickboard_sim/scripts/build_ops_replay.py    # 리플레이 만들�
 xdg-open results/ops_replay.html                         # 브라우저로 열기 (재생 속도 ×1~×60)
 ```
 
-실행 기록은 `~/.ros/kickboard_ops/<시나리오>_<시각>.jsonl` 에 쌓이고, 리플레이에는 시나리오별 최신 기록이 들어간다.
+실행 기록은 `~/.ros/kickboard_ops/<시나리오>_<시각>.jsonl` 에 쌓이고, 통과 판정·리플레이에는 시나리오별 최신 기록이 들어간다 (`run_all_knu.sh` 도 이번에 돌린 것만이 아니라 기록이 있는 시나리오 전부를 요약한다).
+`check_knu_runs.py -o 파일` 로 요약을 파일로 저장할 수 있다.
 
 ## 6. 시나리오·맵을 고쳤을 때
 

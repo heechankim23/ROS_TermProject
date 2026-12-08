@@ -3,7 +3,7 @@
 `scripts/build_knu_scenarios.py` 가 만든 문서와 YAML 이다. 시나리오를 고치려면 스크립트의 `build_all()` 을 고치고 다시 실행한다.
 
 ```bash
-cd ~/lecture_2026_2/Ros_TermProject/my_ws/src/kickboard_sim
+cd src/kickboard_sim          # 워크스페이스(clone 한 폴더)에서
 python3 scripts/build_knu_scenarios.py
 ```
 
@@ -31,36 +31,37 @@ python3 scripts/build_knu_scenarios.py
 | 정렬 불량 (`misaligned`) | 7 | 1.5 |
 | 배터리 부족 (`low_battery`) | 3 | 1.0 |
 
-기존 `queue_logic.py` 의 사유는 FALLEN(1)·OUT_OF_ZONE(2)·LOW_BATTERY(3) 뿐이다. 4~7 은 B(요청·대기열)에 추가를 요청한다.
+사유 1~7 은 `RequestCollection.srv` 상수와 `queue_logic.py`(`REASON_WEIGHT`)에 모두 들어 있다. 불법 주차(`illegal`)는 코드에서 `OUT_OF_ZONE`(2)이다.
 
 ## 2. YAML 필드
 
-지금 노드가 읽는 킥보드 필드: `x`, `y`, `yaw_deg`, `tilt_deg`, `battery_pct`, `model`, `spawn_at`. 지금 노드가 처리하는 이벤트: `fall`, `stand`, `battery`, `move`, `rent`, `return`, `obstacle`, `pedestrian`, `remove_obstacle`.
+노드가 읽는 킥보드 필드 (`scooter_fleet_sim`): `id`, `x`, `y`, `yaw_deg`, `tilt_deg`, `battery_pct`, `model`, `spawn_at`, `fault`, `silent`.
+노드가 처리하는 이벤트: `fall`, `stand`, `battery`, `move`, `rent`, `return`, `obstacle`, `pedestrian`, `remove_obstacle` 와 아래 캠퍼스 이벤트 전부.
 
-새 필드 (② 시뮬레이션 환경에서 `scooter_fleet_sim` 등에 구현 필요):
+캠퍼스 필드:
 
-| 필드 | 뜻 |
-|---|---|
-| `fault` | 자가진단 고장 코드 (brake·motor·throttle·lock·display·tire·stem). 펌웨어 상태에 실어 보낸다 |
-| `slot` | 처음부터 이 슬롯에 바르게 서 있음 (정렬 완료). 슬롯 점유로 계산 |
-| `charging` | 충전 스탠드에 꽂혀 충전 중 (스탠드 점유) |
-| `silent` | 펌웨어가 스스로 요청하지 않음. report 이벤트(사용자 신고)로만 요청이 들어온다 |
-| `false_report` | 신고됐지만 실제로는 정상 (현장 확인 후 조치 불필요) |
-| `place / where` | 배치 종류와 사람이 읽는 장소 설명 (로직에는 안 씀) |
-| `overrides.charging_capacity` | 충전 주차구역 스탠드 수를 시나리오에서 줄임 (예: 5) |
+| 필드 | 뜻 | 코드에서 |
+|---|---|---|
+| `fault` | 자가진단 고장 코드 (brake·motor·throttle·lock·display·tire·stem). 펌웨어 상태(`ScooterState.fault`)에 실어 보낸다 | `scooter_fleet_sim` 이 읽음 |
+| `silent` | 펌웨어가 스스로 요청하지 않음. report 이벤트(사용자 신고)로만 요청이 들어온다 | `scooter_fleet_sim` 이 읽음 |
+| `slot` | 처음부터 이 슬롯에 바르게 서 있음 (정렬 완료) | 필드는 안 읽음. 좌표가 슬롯 위라 위치로 슬롯 점유를 판정한다 |
+| `charging` | 충전 스탠드에 꽂혀 충전 중 (스탠드 점유) | 필드는 안 읽음. 좌표가 충전 스탠드 위라 위치로 판정해 충전한다 |
+| `false_report` | 신고됐지만 실제로는 정상 (현장 확인 후 조치 불필요) | 필드는 안 읽음 (설명용). 실제로 정상 상태라 요청이 생기지 않는다 |
+| `place / where` | 배치 종류와 사람이 읽는 장소 설명 | 로직에는 안 씀 |
+| `overrides.charging_capacity` | 충전 주차구역 스탠드 수를 시나리오에서 줄임 (예: 5) | 시작 때 `/sim/campus_events` 로 `mission_manager_campus` 에 전달 |
 
-새 이벤트:
+캠퍼스 이벤트:
 
 | 이벤트 | 뜻 |
 |---|---|
-| `report` | 사용자 신고 {id, reason, gps_error_m, note}: 신고 위치 = 실제 위치 + gps_error_m 만큼 어긋남 |
-| `fault` | 고장 발생 {id, code, detect}: detect=on_inspect 면 로봇 카메라 확인 때 처음 드러남 |
+| `report` | 사용자 신고 {id, reason, gps_error_m, note}: 신고 위치 = 실제 위치 + gps_error_m 만큼 어긋남 (방향 무작위) |
+| `fault` | 고장 발생 {id, code, detect}: detect=on_inspect 면 로봇이 `reveal_dist_m`(4 m) 안에 와야 상태 보고에 드러남 |
 | `park` | 사용자가 직접 슬롯에 바르게 세움 {id, slot} → 대기열 자동 취소 |
-| `stand_fault` | 충전 스탠드 고장 {slot}: 그 칸은 쓸 수 없음 |
-| `zone_closed` | 구역 일시 폐쇄 {zone, duration}: 목적지 후보에서 뺀다 |
-| `gps_drift` | GPS 오차 큰 지역 {x, y, radius, sigma} |
-| `robot_fault` | 로봇 부품 고장 {part, trigger, recover} |
-| `after_drop: N` | (이벤트 속성) 그 킥보드를 하역한 뒤 N 초에 발생. 기존 노드는 t 를 그대로 쓴다 |
+| `stand_fault` | 충전 스탠드 고장 {slot}: 그 칸은 쓸 수 없음 (`/sim/campus_events`) |
+| `zone_closed` | 구역 일시 폐쇄 {zone, duration}: 그 시간 동안 목적지 후보에서 뺀다 (`/sim/campus_events`, duration 기본 3600 s) |
+| `gps_drift` | GPS 오차 큰 지역 {x, y, radius, sigma}: 그 반경 안 킥보드의 GPS 노이즈를 키움 |
+| `robot_fault` | 로봇 부품 고장 {part, trigger}: `trigger: second_load` 면 2번째 적재 때 로봇팔 고장 → 대상을 대기열에 되돌리고 도크에서 정비 대기 (`recover` 는 읽지 않음) |
+| `after_drop: N` | (이벤트 속성) 그 킥보드를 하역한 뒤 N 초에 적용 (`scooter_fleet_sim`) |
 
 `expected` 는 킥보드별 예상 처리다: `order` 예상 처리 순서, `dest` 결과 종류, `zone` 배정 구역, `reasons` 요청 사유.
 
