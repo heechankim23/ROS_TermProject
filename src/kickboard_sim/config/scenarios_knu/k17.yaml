@@ -19,7 +19,7 @@ pass_criteria:
   - "충돌 0회, 계단·건물·운동장 진입 0회"
   - "모든 요청이 완료·취소·실패 중 하나로 닫힘"
 robot: {initial_battery_pct: 100, capacity: 2}
-scooters:          # id = AprilTag id. place: entrance|walkway|lawn|roadside|stairs|slot|zone_loose
+scooters:          # id = 킥보드 태그 id (시뮬 검출). place: entrance|walkway|lawn|roadside|stairs|slot|zone_loose
   - {id: 1, x: -111.58, y: -307.09, yaw_deg: -99.4, battery_pct: 8, place: walkway, where: "공대1호관 앞 보행로"}
   - {id: 2, x: -23.87, y: -275.97, yaw_deg: -53.2, battery_pct: 11, place: walkway, where: "공대3호관 앞 보행로"}
   - {id: 3, x: -24.31, y: -330.1, yaw_deg: 165.9, battery_pct: 52, fault: throttle, place: entrance, where: "410 공대6호관 출입구 앞"}
