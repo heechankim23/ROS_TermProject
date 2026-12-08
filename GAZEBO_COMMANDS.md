@@ -3,8 +3,7 @@
 경북대 캠퍼스 시나리오(`config/scenarios_knu/` k00~k32) 기준. 시나리오별 명령 전체 목록과 일괄 실행은 [KNU_COMMANDS.md](KNU_COMMANDS.md).
 워크스페이스 = clone 한 `ROS_TermProject` 폴더. 아래 `cd` 경로는 자기 PC 의 위치로 바꾼다.
 
-> 예전 실내·도로 시나리오(s1~s19, `config/scenarios/`)는 2026-11-25 삭제됐다. 그 시나리오용 `run_gazebo.sh`, `run_all_gazebo.sh` 는
-> 아직 저장소에 있지만 `config/scenarios/` 를 찾으므로 지금은 동작하지 않는다.
+> 예전 실내·도로 시나리오(s1~s19, `config/scenarios/`)는 2026-11-25 삭제됐다. 그 시나리오용 `run_gazebo.sh`, `run_all_gazebo.sh` 도 12-08 에 지웠다.
 
 ## 1. 처음 한 번 (또는 코드를 고친 뒤)
 
@@ -223,4 +222,4 @@ gz sim $(ros2 pkg prefix kickboard_sim)/share/kickboard_sim/worlds/knu_campus_fl
 | `street_cs` | 같은 도로 + 킥보드 충전소(CS) 따로. `mission_variant: station` → `mission_manager_station` | `scripts/build_env.py` |
 | `street_extended`, `campus_extended` | 40 × 30 m 확장 프로필 맵 (`extended.launch.py`, `config/scenarios_extended/README_KO.md`) | `scripts/build_extended_env.py` |
 
-`scripts/check_env.py <맵> [시나리오 절대경로...]` 로 맵·시나리오 배치를 점검할 수 있다. 시나리오 이름과 `--all` 은 삭제된 `config/scenarios/` 를 찾아서 쓸 수 없다 (`--all` 은 아무것도 점검하지 않고 끝난다).
+`scripts/check_env.py <맵> [시나리오...]` 로 맵·시나리오 배치를 점검할 수 있다. 시나리오는 `config/scenarios_knu` 의 이름(`k08`) 또는 절대 경로, `--all` 은 `config/scenarios_knu` 전체.

@@ -2,6 +2,7 @@ import math
 import random
 
 import numpy as np
+import pytest
 
 from kickboard_robot import queue_logic as ql
 from kickboard_robot.geo import GeoConverter
@@ -132,6 +133,7 @@ def test_planner_avoids_obstacle():
 
 
 def test_sim_localizer_map_odom():
+    pytest.importorskip('rclpy')   # ROS 2 환경에서만 (모듈이 rclpy 를 import)
     from kickboard_robot.sim_localizer import compose_map_odom
     # odom 원점이 map (-3.548, 0) 에서 180° 돌아 있고, 로봇이 odom 에서 (1, 0.5, 0.3) 에 있을 때
     mx, my, myaw = -3.548, 0.0, math.pi

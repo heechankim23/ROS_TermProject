@@ -1,5 +1,5 @@
 # PR·push 마다: 빌드 -> 가공부 단위 테스트 -> 가공 벤치마크 -> kinematic 시나리오 스모크 테스트
-# Gazebo 없이 돈다 (sim:=kinematic). Gazebo·Nav2 시나리오는 각자 PC 에서 tools/run_scenarios.py 로 확인.
+# Gazebo 없이 돈다 (sim:=kinematic). Gazebo·Nav2 시나리오는 각자 PC 에서 run_all_knu.sh 로 확인.
 name: ci
 
 # 2026-11-25: 자동 실행 끔 (push·PR 때 안 돈다). 필요하면 GitHub Actions 탭 -> ci -> 'Run workflow' 로 직접 실행.

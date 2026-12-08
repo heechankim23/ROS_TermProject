@@ -1,7 +1,9 @@
 """한 번에 실행: 시뮬레이션 환경 + 전체 노드.
 
-  ros2 launch kickboard_sim bringup.launch.py scenario:=s3_full_load
-  ros2 launch kickboard_sim bringup.launch.py sim:=kinematic scenario:=s4_low_battery rviz:=true
+  ros2 launch kickboard_sim bringup.launch.py scenario:=k08 map:=local
+  ros2 launch kickboard_sim bringup.launch.py sim:=kinematic scenario:=k03 rviz:=true
+
+  scenario 는 config/scenarios_knu 의 이름(k00~) 또는 YAML 절대 경로
 """
 import os
 
@@ -16,7 +18,7 @@ ARGS = {
     'scenario': 'k08', 'sim': 'gz', 'nav': 'simple', 'perception': 'sim',
     'gui': 'true', 'rviz': 'false', 'sensors': 'true', 'start_delay': '6.0', 'arm': 'true', 'rtf': '1.0',
     'speed': '', 'follow': 'true',
-    'map': '',      # 맵 이름 (kickboard_world | street | campus). 비우면 시나리오 YAML 의 map 키 -> 기본 맵
+    'map': '',      # 맵 이름 (knu_campus_flat | knu_campus | knu_kNN | kickboard_world | street ...) 또는 local (= knu_<scenario>). 비우면 시나리오 YAML 의 map 키 -> 기본 맵
 }
 
 

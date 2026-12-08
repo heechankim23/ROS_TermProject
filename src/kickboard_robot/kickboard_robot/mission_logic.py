@@ -30,7 +30,7 @@ LYING_STATUSES = ('WAITING', 'IN_PROGRESS', 'FAILED', 'NEEDS_HUMAN')
 
 @dataclass
 class MissionParams:
-    capacity: int = 3
+    capacity: int = 2            # 적재 레인 2개 (SCOOTOVER v19)
     return_battery_pct: float = 20.0
     charge_target_pct: float = 80.0
     scooter_battery_threshold_pct: float = 20.0

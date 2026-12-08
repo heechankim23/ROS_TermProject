@@ -4,7 +4,8 @@ from types import SimpleNamespace
 
 import numpy as np
 import pytest
-import rclpy
+
+rclpy = pytest.importorskip('rclpy')   # ROS 2 환경(source install/setup.bash)에서만 돈다
 from geometry_msgs.msg import TransformStamped
 from sensor_msgs.msg import LaserScan
 from rclpy.action import GoalResponse

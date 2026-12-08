@@ -1,4 +1,8 @@
-"""19-scenario opt-in suite: unchanged s1-s9 plus scenarios_extended/s10-s19."""
+"""확장 시나리오 실행: config/scenarios_extended/s10~s19 (street_extended / campus_extended 맵).
+
+예전 s1~s9 는 config/scenarios/ 와 함께 2026-11-25 삭제되어 여기서 실행할 수 없다.
+기본 시나리오는 bringup.launch.py (config/scenarios_knu) 로 실행한다.
+"""
 import os
 import sys
 import math
@@ -33,9 +37,10 @@ def _setup(context):
         return IncludeLaunchDescription(PythonLaunchDescriptionSource(os.path.join(directory,file)),
                                          launch_arguments=args.items())
     common = {n: LC(n).perform(context) for n in ('gui','rviz','sensors','arm')}
-    # Legacy dispatch has no extension nodes or parameter changes.
+    # 예전 s1~s9 는 config/scenarios/ 와 함께 삭제됨 (2026-11-25)
     if scenario.split('_')[0] in [f's{i}' for i in range(1,10)]:
-        return [include('bringup.launch.py', dict(common, scenario=scenario,sim=sim,nav=nav))]
+        raise ValueError(f'{scenario}: s1~s9 는 삭제됐다. 확장 시나리오(s10~s19)를 쓰거나 '
+                         'bringup.launch.py scenario:=k00~ 를 쓴다')
     if os.path.basename(scenario) != scenario:
         raise ValueError('Use a scenario name from config/scenarios_extended/manifest.json')
     path = os.path.join(share,'config','scenarios_extended',scenario+'.yaml')

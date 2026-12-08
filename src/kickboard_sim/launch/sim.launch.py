@@ -174,7 +174,7 @@ def generate_launch_description():
         DeclareLaunchArgument('sensors', default_value='true',
                               description='false: 라이다·카메라 렌더링 끔 (디스플레이 없는 환경, nav2 불가)'),
         DeclareLaunchArgument('map_name', default_value='kickboard_world',
-                              description='맵 이름: kickboard_world | street | campus (launch/map_utils.py)'),
+                              description='맵 이름: worlds/<이름>.sdf 와 config/maps/<이름>.yaml 이 있는 맵 (knu_campus_flat, knu_k08, kickboard_world, street ...) (launch/map_utils.py)'),
         DeclareLaunchArgument('map', default_value='', description='Nav2 지도 yaml 경로 (비우면 맵 이름에서 정함)'),
         OpaqueFunction(function=_setup),
     ])

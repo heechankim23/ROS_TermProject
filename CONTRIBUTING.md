@@ -58,8 +58,6 @@ python3 tools/bench_logic.py                      # 가공부를 고쳤으면 �
 ./run_all_knu.sh --gui --rtf 4                    # 전체 (Gazebo, k00~k32)
 ```
 
-`tools/run_scenarios.py` 는 삭제된 `config/scenarios/`(s1~s19)를 찾으므로 지금은 쓸 수 없다.
-
 CI(`.github/workflows/ci.yml`)는 빌드 → 단위 테스트 → 벤치마크 → kinematic 경북대 시나리오 3개(k03, k04, k07)를 돈다.
 **2026-11-25 부터 push·PR 자동 실행은 꺼져 있다.** 필요하면 저장소 Actions 탭 → ci → 'Run workflow' 로 직접 실행한다.
 Gazebo·Nav2 시나리오는 CI 에서 돌리지 않으니 각자 PC 에서 확인한다.

@@ -3,6 +3,7 @@ import math
 import random
 
 import numpy as np
+import pytest
 
 from kickboard_robot import battery_logic, collector_logic, dock_logic, gateway_logic, lidar_logic
 from kickboard_robot import localizer_logic, mission_logic as ml, nav_logic, queue_book, queue_logic as ql, tag_sim_logic
@@ -340,6 +341,7 @@ def test_drop_station_walls_ignores_smeared_garage_walls():
 
 
 def test_arm_loader_unload_blend_far_from_origin():
+    pytest.importorskip('rclpy')   # ROS 2 환경에서만 (모듈이 rclpy 를 import)
     # 원점에서 280 m 떨어진 곳, 방향 8° 차이: 보정 크기는 실제 차이(0.14 m)여야 하고 u=1 에서 목표와 같아야 함
     from kickboard_robot.arm_loader import blend_about, compose, inverse, rz
     end = (np.array([-140.0, -242.0, 0.0]), rz(math.radians(80)))
@@ -353,6 +355,7 @@ def test_arm_loader_unload_blend_far_from_origin():
 
 def test_arm_loader_fallen_lift_sequence():
     """넘어진 킥보드: 팔이 쥐기 전에는 안 서고, 세우는 동안 원래 프레임은 멈추며, 팔 궤적이 원래 동작과 이어짐."""
+    pytest.importorskip('rclpy')   # ROS 2 환경에서만 (모듈이 rclpy 를 import)
     import os
     from kickboard_robot.arm_loader import LOAD_RANGE, Rig
     path = os.path.join(os.path.dirname(__file__), '..', '..', 'kickboard_sim', 'config', 'scootover_rig.json')
@@ -531,6 +534,7 @@ def _simulate_dock(start, target, goal_along=0.0, turn_gain=1.0, dt=0.05, steps=
 
 
 def test_dock_reverses_onto_target_from_offset_staging():
+    pytest.importorskip('rclpy')   # ROS 2 환경에서만 (모듈이 rclpy 를 import)
     target = collector_logic.reverse_entry_pose(3.0, -1.0, 0.7, 0)
     c, s = math.cos(0.7), math.sin(0.7)
     for lat, head, gain in ((0.25, 8.0, 1.0), (-0.25, -10.0, 0.9), (0.4, 0.0, 1.05)):   # gain: 회전 오차
