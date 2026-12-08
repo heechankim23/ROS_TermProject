@@ -292,7 +292,7 @@ function panel() {
   $('dest').innerHTML = m && m.dest_zone ? `<span class="pill" style="background:var(${KIND[dk][0]})">${m.dest_type === 'charging' ? '충전 주차구역' : '일반 주차구역'}</span>${m.dest_zone}`
     : m && (m.phase === 'RETURNING' || m.phase === 'DOCKING' || m.phase === 'CHARGING') ? '로봇 도크' : '–';
   $('batt').textContent = m && m.battery != null ? `${m.battery.toFixed(0)} % · 적재 ${m.load}/${m.capacity}` : '–';
-  const cap = m ? (m.capacity || 4) : 4, cargo = m ? m.cargo : [];
+  const cap = m ? (m.capacity || 2) : 2, cargo = m ? m.cargo : [];
   $('bay').innerHTML = Array.from({ length: cap }, (_, i) => { const c = cargo[i]; return c ? `<div class="full"><b>#${c.id}</b><span class="pill" style="background:var(${(KIND[c.kind] || KIND.normal)[0]})">${(KIND[c.kind] || ['', c.kind])[1]}</span>${c.slot ? ' ' + c.slot : ''}</div>` : `<div>빈 칸</div>`; }).join('');
   const rs = results(t), total = rs.filter(r => r.reason || r.loaded).length || 1, done = rs.filter(r => r.done != null).length;
   $('aligned').textContent = done; $('alignedOf').textContent = `대 정렬 완료 / 처리 대상 ${total}대`;
