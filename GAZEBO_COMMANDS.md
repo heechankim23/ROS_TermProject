@@ -222,4 +222,11 @@ gz sim $(ros2 pkg prefix kickboard_sim)/share/kickboard_sim/worlds/knu_campus_fl
 | `street_cs` | 같은 도로 + 킥보드 충전소(CS) 따로. `mission_variant: station` → `mission_manager_station` | `scripts/build_env.py` |
 | `street_extended`, `campus_extended` | 40 × 30 m 확장 프로필 맵 (`extended.launch.py`, `config/scenarios_extended/README_KO.md`) | `scripts/build_extended_env.py` |
 
-`scripts/check_env.py <맵> [시나리오...]` 로 맵·시나리오 배치를 점검할 수 있다. 시나리오는 `config/scenarios_knu` 의 이름(`k08`) 또는 절대 경로, `--all` 은 `config/scenarios_knu` 전체.
+`scripts/check_env.py <맵> [시나리오...]` 로 맵·시나리오 배치를 점검할 수 있다. 시나리오는 `config/scenarios_knu` 의 이름(`k08`) 또는 절대 경로, `--all` 은 `config/scenarios_knu` 전체 (시나리오마다 YAML 의 `map`).
+경북대 맵(맵 설정에 `map_json` 이 있는 맵)은 nav_bridge 와 같은 `campus_nav` 큰 경로(1 m 격자)로 충전소 → 구역 접근 지점·킥보드 옆 빈 자리까지 거리를 잰다.
+`NG` 가 의도한 것인지(예: k26 계단 위 킥보드는 로봇이 못 가는 시나리오) 확인한다.
+
+```bash
+python3 src/kickboard_sim/scripts/check_env.py knu_k08 k08     # 맵 + 시나리오 하나
+python3 src/kickboard_sim/scripts/check_env.py --all           # 경북대 시나리오 33개 (몇 초)
+```

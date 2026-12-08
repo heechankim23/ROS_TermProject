@@ -459,7 +459,7 @@ PRD 8장의 역할을 다음처럼 조정했다.
 - Gazebo 에서만 드러나는 남은 문제와 수정 기록은 [docs/FIX_LIST.md](docs/FIX_LIST.md).
 
 **이전 시나리오 정리 (12-08)**: `config/scenarios/`(s1~s19, 11-25 삭제)를 찾던 `run_gazebo.sh`, `run_all_gazebo.sh`, `tools/run_scenarios.py`, `tools/scenario_checks.py` 는 지웠다.
-`scripts/check_env.py` 는 `config/scenarios_knu` 에서 시나리오를 찾는다. `extended.launch.py` 에 s1~s9 를 주면 오류로 멈춘다 (s10~s19 만 실행).
+`scripts/check_env.py` 는 `config/scenarios_knu` 에서 시나리오를 찾고, 경북대 맵은 `campus_nav` 로 거리를 잰다 (`check_env.py --all`, 사용법은 [GAZEBO_COMMANDS.md](GAZEBO_COMMANDS.md)). `extended.launch.py` 에 s1~s9 를 주면 오류로 멈춘다 (s10~s19 만 실행).
 경북대 시나리오는 `run_all_knu.sh`(= `scripts/run_knu_scenarios.py`) 를 쓴다.
 
 ## 11. 앞으로의 작업 규칙 (2026-11-17)
