@@ -1,37 +1,39 @@
-# 노드별 기본 파라미터. 시나리오 YAML 의 robot.* 값이 launch 에서 덮어쓴다.
+# 노드별 기본 파라미터 (교실 크기 기본 맵 기준).
+# 덮어쓰는 순서: 이 파일 < 맵 설정(config/maps/*.yaml)의 params < 시나리오 YAML 의 robot.* < launch 인자(speed 등).
+# 경북대 캠퍼스 맵(knu_*)은 거리 단위가 커서 queue_manager · nav_bridge · battery_manager 값을 맵 설정에서 바꾼다.
 queue_manager:
   ros__parameters:
     w_r: 10.0          # 2026-11-15 s5 가중치 실험으로 10/1/5 유지 확정 (B, README 10장)
-    w_t: 1.0
-    w_d: 5.0
-    d_max: 12.8        # 방 대각선 (10 x 8 m)
-    auto_cancel: true
-    tilt_threshold_deg: 45.0
-    battery_threshold_pct: 20.0
+    w_t: 1.0           # 대기 1초당 점수. 오래 기다린 요청이 결국 앞으로 오게 함 (aging)
+    w_d: 5.0           # 거리 1 m 당 감점. 거리 = 로봇 위치에서 주행 경로 길이 (경로 정보 없으면 직선)
+    d_max: 12.8        # 맵에서 가장 먼 거리. 기아 방지 상한 t_max = (w_r·ΔR_max + w_d·d_max) / w_t 계산용 (방 대각선 10 x 8 m)
+    auto_cancel: true  # 대기 중 킥보드가 정상으로 돌아오거나 보고가 stale_cancel_sec(8 s) 넘게 끊기면 요청 자동 취소
+    tilt_threshold_deg: 45.0     # 기울기가 이보다 크면 '넘어짐' (정확히 45° 는 정상)
+    battery_threshold_pct: 20.0  # 킥보드 배터리가 이보다 낮으면 '배터리 부족' (정확히 20% 는 정상)
 
 mission_manager:
   ros__parameters:
     capacity: 2        # 적재 레인 2개 (SCOOTOVER v19)
-    return_battery_pct: 20.0
-    charge_target_pct: 80.0
-    start_docked: true
-    admin_alerts: true
+    return_battery_pct: 20.0   # 로봇 배터리가 이 값 이하면 SELECTING 에서 충전소 복귀를 정함
+    charge_target_pct: 80.0    # 충전 목표 (다음 대상에 더 필요하다고 예측되면 그만큼 더)
+    start_docked: true         # 시작할 때 충전소 안에 있음 -> 첫 출발은 후진으로 빠져나옴 (undock)
+    admin_alerts: true         # false 면 /admin_alerts 를 보내지 않음
     drop_clearance: 1.05       # 주차구역 하역 때 로봇이 서는 자리의 벽 여유 (제자리 회전 반경 0.98)
     scooter_battery_threshold_pct: 20.0   # 실은 킥보드 배터리가 이보다 낮으면 충전소, 아니면 주차구역에 하역
     opportunistic_drop_dist: 2.0  # 하역 자리가 이 거리(m) 안이면 다음 대상 전에 들러서 내림. 0 = 끔 (예전 동작)
 
-battery_manager:
+battery_manager:              # 가상 배터리: 소모(%) = 이동 거리(m) × k1 + 경과 시간(s) × k2
   ros__parameters:
     initial_pct: 100.0
-    k1_pct_per_m: 1.0
-    k2_pct_per_s: 0.02
-    charge_rate_pct_per_s: 2.0
-    return_battery_pct: 20.0
+    k1_pct_per_m: 1.0          # 1 m 당 소모 %. 교실 맵은 짧은 거리에서도 복귀가 보이게 크게 잡음 (경북대 맵 0.02)
+    k2_pct_per_s: 0.02         # 움직이는 상태에서 1초당 소모 % (IDLE · NEEDS_HUMAN 은 0) (경북대 맵 0.01)
+    charge_rate_pct_per_s: 2.0 # CHARGING 상태에서 1초당 충전 %
+    return_battery_pct: 20.0   # 이 값 이하면 /battery_low = true (판단은 mission_manager 가 함)
 
 collector:
   ros__parameters:
     approach_standoff: 1.8     # 로봇 중심 -> 킥보드 GPS 점 (로봇 1.94 x 1.05 m, 램프 포함)
-    verify_timeout_sec: 10.0
+    verify_timeout_sec: 10.0   # 확장 프로필(extended_collector)만 사용. 기본 collector 는 search_timeout_sec(60 s) 를 씀
     align_distance: 1.35       # 로봇 중심 -> 킥보드 중심. 로봇팔이 발판에 닿는 거리 (자리는 nav_bridge 가 고름)
     align_yaw_tol_deg: 3.0     # reverse: 정렬 뒤 적재 자리에 직접 맞출 때 방향 허용 (align_pos_tol 0.05 m 와 함께)
     align_wait_sec: 5.0        # 정렬 이동 실패 시 먼저 이만큼 기다렸다 같은 자리로 다시 (지나가는 장애물). 0 = 바로 각도 변경
@@ -40,25 +42,25 @@ collector:
     align_spot_mode: dock      # dock = 대기점까지 간 뒤 직선 후진 도킹 (reverse 적재). scan = 자리 후보를 채점해 경로 주행. nav_bridge = 예전 방식
     dock_staging: [3.5, 3.0, 2.5, 2.0]   # 대기점 = 적재 자리에서 진행 방향으로 이만큼 앞 (앞의 것부터)
     align_blocked_wait_sec: 20.0   # scan: 후보가 없을 때 1초마다 다시 채점하며 기다리는 최대 시간 (자리에 선 사람이 비켜나길)
-    load_time_sec: 3.0
+    load_time_sec: 3.0         # arm_loader 액션 서버가 없을 때(kinematic) 적재 동작 대신 서 있는 시간
 
 nav_bridge:
   ros__parameters:
     scan_timeout_sec: 1.0     # 센서 수신 중단 감지: 실제 시간 기준 (시뮬 정지 중에도 정지)
     pose_timeout_sec: 1.0     # TF 타임스탬프 허용 나이: ROS 시간 기준
     sensor_wait_timeout_sec: 5.0  # 센서 복구 대기 한도: 실제 시간 기준
-    max_retries: 2
-    goal_timeout_sec: 120.0
+    max_retries: 2             # 목표 하나에 다시 계획해 시도하는 횟수 (실패 사유는 GoToPose 결과 message)
+    goal_timeout_sec: 120.0    # 목표 하나의 시간 한도 (경북대 맵 1200 s)
     goal_clearance: 1.2        # 목표 지점에서 장애물(벽 + 라이다)까지 최소 거리: 회전 반경 1.11 + 격자(0.1 m) 오차
     inflation_radius: 1.2      # 경로가 장애물과 되도록 지키는 거리 (로봇을 덮는 원 + 격자 오차)
     obstacle_stop_dist: 0.15   # 안전장치: 라이다 바로 앞 이 거리 안에 뭔가 있으면 정지 (회피는 경로 계획)
 
-scooter_fleet_sim:
+scooter_fleet_sim:            # 킥보드 펌웨어·사용자 흉내 (시뮬 전용)
   ros__parameters:
-    gps_noise_sigma: 1.0
-    tilt_threshold_deg: 45.0
+    gps_noise_sigma: 1.0       # 킥보드가 보고하는 위경도에 더하는 GPS 잡음 σ (m). 신고는 시나리오에서 따로 더 크게
+    tilt_threshold_deg: 45.0   # queue_manager 와 같은 기준으로 요청 사유를 판정
     battery_threshold_pct: 20.0
-    remove_on_load: true
+    remove_on_load: true       # 적재되면 Gazebo 에서 킥보드 모델을 지움 (하역 때 다시 생성)
 
 dock_controller:
   ros__parameters:
@@ -68,11 +70,11 @@ dock_controller:
 
 sim_tag_detector:
   ros__parameters:
-    hfov_deg: 62.2
-    max_range: 3.0
+    hfov_deg: 62.2             # 카메라 수평 시야 (TurtleBot3 Waffle Pi 카메라 기준)
+    max_range: 3.0             # 태그를 읽을 수 있는 최대 거리 (m)
     camera_offset_x: 0.9125    # 앞 카메라 = 차체 앞면 cam_front (Blender SCOOTOVER, model.sdf camera_link)
+    noise_pos: 0.02            # 검출 위치 잡음 σ (m). 방향 잡음은 noise_yaw_deg (기본 2°)
 
 arm_loader:
   ros__parameters:
     time_scale: 1.0            # 2.0 이면 팔 동작이 2배 느려짐
-    noise_pos: 0.02

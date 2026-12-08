@@ -10,7 +10,7 @@
   "kickboard_sim/config/gz_gui.config": "ed5406c5bca45eac3025edda9e50fcf211581fc4a7a3dceb9fc35c5f26151e02",
   "kickboard_sim/config/map_config.yaml": "2e381323d73cde047ab445721a8826ec27f818cbd7047af44766dd1aed240553",
   "kickboard_sim/config/nav2_params.yaml": "f1099e86a49e6a7b143c6d5290f506e37c378a915cadbdee51c1e06dcd7ac723",
-  "kickboard_sim/config/robot_params.yaml": "c64945de2f6471ce527b8b16fe2f19ed3199980dcc9de570368840f6fc5cbedb",
+  "kickboard_sim/config/robot_params.yaml": "3e60aa2e65fac55fe705e01dd2dbaf0b9c88e316f90126b4739020484f0978e9",
   "kickboard_sim/launch/bringup.launch.py": "a2ddfb6d947f309b9898b8e0e3c8d30a4de94c4514dd1582def8c9af917e1489",
   "kickboard_sim/launch/map_utils.py": "8b3a24e82a0a6e0424a5756a7666daec29d1fb46c11a27993e0441c75884f091",
   "kickboard_sim/launch/sim.launch.py": "1f01e57e7e4f82b788a6d0ee3c45e122413d56f2d89bca9f8106d4a4794e2339",
