@@ -281,7 +281,7 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 <ol class="steps">
 <li><b>워크스페이스로 이동</b>
 이 문서의 모든 명령은 저장소를 clone 한 <code>ROS_TermProject</code> 폴더 안에서 실행한다고 가정합니다.
-<pre><code>cd ~/Desktop/ROS_TermProject</code></pre></li>
+<pre><code>cd ~/ROS_TermProject   <span class="c"># clone 한 위치</span></code></pre></li>
 <li><b>colcon 빌드</b>
 <pre><code>colcon build --symlink-install</code></pre>
 패키지 세 개만 빠르게 빌드하려면:
@@ -298,7 +298,7 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 sudo apt install ros-humble-apriltag-ros                         <span class="c"># perception:=apriltag</span></code></pre>
 
 <h2 id="verify">설치 확인</h2>
-<p>시뮬레이션을 띄우지 않고 단위 테스트로 가공부 로직을 먼저 확인할 수 있습니다. 빌드 후 환경을 불러온 터미널에서 실행합니다 (<code>test_navigation.py</code> 가 ROS 패키지를 import 합니다). 2026-11-29 기준 117개 통과.</p>
+<p>시뮬레이션을 띄우지 않고 단위 테스트로 가공부 로직을 먼저 확인할 수 있습니다. 빌드 후 환경을 불러온 터미널에서 실행합니다 (<code>test_navigation.py</code> 등 일부 테스트가 ROS 패키지를 import 합니다). rclpy 가 없는 환경에서는 그 테스트를 실패 대신 <code>skipped</code> 로 건너뜁니다 (2026-12-08, rclpy 없는 환경: 84 통과 · 6 건너뜀).</p>
 <pre><code>source install/setup.bash
 cd src/kickboard_robot && python3 -m pytest -q test/</code></pre>
 <div class="adm tip"><b class="t">팁</b><p>SSH 처럼 디스플레이가 없는 터미널에서 Gazebo 를 띄우면 <code>Couldn't open X display</code> 로 죽습니다. 데스크톱 터미널에서 실행하거나 <code>gui:=false sensors:=false</code>, 또는 <code>sim:=kinematic</code> 을 씁니다.</p></div>
@@ -774,18 +774,19 @@ xdg-open results/ops_replay.html</code></pre></li>
 
 <h2 id="map">노드 ↔ 가공부</h2>
 <table>
-<thead><tr><th>노드</th><th>가공부</th></tr></thead>
+<thead><tr><th>노드</th><th>가공부 (실제로 import 하는 모듈)</th></tr></thead>
 <tbody>
 <tr><td><code>request_gateway</code></td><td><code>geo</code>, <code>queue_logic</code></td></tr>
-<tr><td><code>queue_manager</code></td><td><code>queue_book</code>, <code>queue_logic</code></td></tr>
-<tr><td><code>mission_manager</code></td><td><code>mission_logic</code> (<code>Cargo</code>, <code>ChargerSlots</code>), <code>drop_zones</code></td></tr>
+<tr><td><code>queue_manager</code></td><td><code>queue_logic</code>, <code>campus_nav</code> (캠퍼스 맵에서 주행 경로 거리)</td></tr>
+<tr><td><code>mission_manager</code></td><td><code>mission_logic</code> (<code>Cargo</code>, <code>ChargerSlots</code>), <code>drop_zones</code>, <code>motion</code>, <code>profiling</code>. 캠퍼스 판은 <code>collector_logic</code> 도 씀</td></tr>
 <tr><td><code>collector</code></td><td><code>collector_logic</code>, <code>motion</code></td></tr>
-<tr><td><code>dock_controller</code></td><td><code>dock_logic</code>, <code>motion</code></td></tr>
-<tr><td><code>nav_bridge</code></td><td><code>nav_logic</code>, <code>kinematic_planner</code>, <code>reeds_shepp</code>, <code>surface</code>, <code>campus_nav</code>, <code>planner</code>, <code>motion</code></td></tr>
-<tr><td><code>battery_manager</code></td><td><code>battery_logic</code></td></tr>
-<tr><td><code>sim_lidar</code> · <code>sim_tag_detector</code> · <code>sim_localizer</code></td><td><code>lidar_logic</code> · <code>tag_sim_logic</code> · <code>localizer_logic</code></td></tr>
+<tr><td><code>dock_controller</code></td><td><code>collector_logic</code>, <code>motion</code></td></tr>
+<tr><td><code>nav_bridge</code></td><td><code>kinematic_planner</code> (<code>reeds_shepp</code>, <code>surface</code>), <code>campus_nav</code>, <code>planner</code>, <code>motion</code></td></tr>
+<tr><td><code>battery_manager</code></td><td>없음 (노드 안에서 계산)</td></tr>
+<tr><td><code>sim_lidar</code> · <code>sim_tag_detector</code> · <code>sim_localizer</code></td><td><code>occupancy</code>·<code>motion</code> · <code>collector_logic</code>·<code>motion</code> · <code>motion</code></td></tr>
 </tbody>
 </table>
+<div class="adm"><b class="t">아직 노드가 쓰지 않는 가공부</b><p><code>battery_logic</code> · <code>dock_logic</code> · <code>gateway_logic</code> · <code>lidar_logic</code> · <code>localizer_logic</code> · <code>tag_sim_logic</code> · <code>nav_logic</code> · <code>queue_book</code> 는 분리 제안으로 만든 모듈입니다. 단위 테스트와 벤치마크(<code>tools/bench_logic.py</code>)에서만 쓰고, 노드는 아직 같은 계산을 노드 안에서 합니다 (<code>docs/PIPELINE.md</code>).</p></div>
 
 </article>
 
@@ -949,6 +950,7 @@ xdg-open results/ops_replay.html</code></pre>
 <pre><code>python3 src/kickboard_sim/scripts/build_knu_scenarios.py     <span class="c"># 시나리오 (좌표·접근·조건 검사)</span>
 python3 src/kickboard_sim/scripts/build_scenario_worlds.py   <span class="c"># 시나리오 전용 작은 world</span>
 python3 src/kickboard_sim/scripts/build_knu_campus.py        <span class="c"># 캠퍼스 맵 전체 (약 40초)</span>
+python3 src/kickboard_sim/scripts/check_env.py --all          <span class="c"># 맵·시나리오 배치 점검 (도달 가능 여부, 몇 초)</span>
 colcon build --packages-select kickboard_sim && source install/setup.bash</code></pre>
 <p>스크립트는 장소(건물 출입구, 보행로, 잔디, 슬롯)로 적힌 시나리오를 맵 좌표로 바꾸고 다음을 검사합니다: 캠퍼스 안 · 건물/물 위 아님 · 킥보드끼리 3.5 m 이상 · 도크에서 킥보드 옆까지 도달 가능 · 적재 자리의 직선 후진 공간과 대기점까지의 Reeds-Shepp 경로 · 시나리오가 노리는 조건 성립.</p>
 
@@ -978,8 +980,8 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <tr><td><code>model</code></td><td><code>false</code> 면 요청만 오고 실물 없음 (확인 실패 검증)</td></tr>
 <tr><td><code>spawn_at</code></td><td>등장 시각 (s)</td></tr>
 <tr><td><code>fault</code></td><td>고장 코드: brake · motor · throttle · lock · display · tire · stem</td></tr>
-<tr><td><code>slot</code> / <code>charging</code></td><td>처음부터 슬롯에 바르게 서 있음 / 스탠드에서 충전 중</td></tr>
-<tr><td><code>silent</code> / <code>false_report</code></td><td>펌웨어가 요청하지 않음 (신고로만) / 오신고</td></tr>
+<tr><td><code>silent</code></td><td>펌웨어가 요청하지 않음 (신고로만 요청이 들어옴)</td></tr>
+<tr><td><code>slot</code> / <code>charging</code> / <code>false_report</code></td><td>처음부터 슬롯에 바르게 서 있음 / 스탠드에서 충전 중 / 오신고. <b>노드는 이 필드를 읽지 않습니다</b> — 좌표가 슬롯·스탠드 위라 위치로 판정하고, 오신고는 실제로 정상 상태라 요청이 생기지 않습니다 (설명용)</td></tr>
 </tbody></table>
 
 <h3 id="events">이벤트</h3>
@@ -988,12 +990,13 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <tr><td><code>battery</code> · <code>move</code></td><td>배터리 변경 / 위치 이동</td></tr>
 <tr><td><code>rent</code> · <code>return</code></td><td>누가 빌려 감 / 반납</td></tr>
 <tr><td><code>report</code></td><td>사용자 신고 {reason, gps_error_m, note}</td></tr>
-<tr><td><code>fault</code></td><td>고장 발생 {code, detect}. <code>detect: on_inspect</code> 면 현장 확인 때 드러남</td></tr>
+<tr><td><code>fault</code></td><td>고장 발생 {code, detect}. <code>detect: on_inspect</code> 면 로봇이 4 m(<code>reveal_dist_m</code>) 안에 와야 드러남</td></tr>
 <tr><td><code>park</code></td><td>사용자가 직접 슬롯에 세움 → 자동 취소</td></tr>
-<tr><td><code>stand_fault</code> · <code>zone_closed</code></td><td>충전 스탠드 고장 / 구역 일시 폐쇄 {zone, duration}</td></tr>
+<tr><td><code>stand_fault</code> · <code>zone_closed</code></td><td>충전 스탠드 고장 {slot} / 구역 일시 폐쇄 {zone, duration} (duration 기본 3600 s)</td></tr>
 <tr><td><code>gps_drift</code></td><td>반경 안 킥보드의 GPS 노이즈를 키움 {x, y, radius, sigma}</td></tr>
-<tr><td><code>robot_fault</code></td><td>로봇 고장 (로봇팔 등)</td></tr>
+<tr><td><code>robot_fault</code></td><td>로봇 고장 {part, trigger}. <code>trigger: second_load</code> 면 2번째 적재 때 로봇팔 고장 (<code>recover</code> 는 읽지 않음)</td></tr>
 <tr><td><code>obstacle</code> · <code>pedestrian</code> · <code>remove_obstacle</code></td><td>장애물 · 보행자 추가 / 제거</td></tr>
+<tr><td><code>after_drop: N</code></td><td>(이벤트 속성) 그 킥보드를 하역한 뒤 N 초에 적용</td></tr>
 </tbody></table>
 </article>
 
@@ -1047,7 +1050,7 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
 <thead><tr><th>인자</th><th>기본값</th><th>값</th><th>설명</th></tr></thead>
 <tbody>
 <tr><td><code>scenario</code></td><td><code>k08</code></td><td><code>k00</code> ~ <code>k32</code> 또는 YAML 경로</td><td>실행할 시나리오</td></tr>
-<tr><td><code>map</code></td><td>(시나리오)</td><td><code>local</code> · 맵 이름</td><td>시뮬레이션을 돌릴 맵.<br><code>local</code>: 시나리오 주변만 잘라 만든 가벼운 맵<br><code>knu_campus_flat</code>: 경북대학교 전체 맵<br>비우면 기본 <code>map</code> 사용</td></tr>
+<tr><td><code>map</code></td><td>(시나리오)</td><td><code>local</code> · 맵 이름</td><td>시뮬레이션을 돌릴 맵.<br><code>local</code>: 시나리오 주변만 잘라 만든 가벼운 맵<br><code>knu_campus_flat</code>: 경북대학교 전체 맵<br>비우면 시나리오 YAML 의 <code>map</code> 키 (그것도 없으면 <code>kickboard_world</code>)</td></tr>
 <tr><td><code>sim</code></td><td><code>gz</code></td><td><code>gz</code> · <code>kinematic</code></td><td>시뮬레이터 종류.<br><code>gz</code>: Gazebo 로 눈으로 확인<br><code>kinematic</code>: Gazebo 없이 로그로 확인</td></tr>
 <tr><td><code>nav</code></td><td><code>simple</code></td><td><code>simple</code> · <code>nav2</code></td><td>직접 구현 주행 / Nav2 (설치 필요)</td></tr>
 <tr><td><code>perception</code></td><td><code>sim</code></td><td><code>sim</code> · <code>apriltag</code></td><td>검출 흉내 / 실제 카메라</td></tr>
@@ -1339,7 +1342,7 @@ geometry_msgs/Pose[] poses</code></pre>
 <tbody></tbody>
 </table>
 <div class="adm tip"><b class="t">발표 데모 추천</b><p><b>k32</b> 하루 운영 종합 · <b>k08</b> 한 장소에 상태가 다른 7대 · <b>k13</b> 충전 구역 만석</p></div>
-<p>표의 <b>상황 · 예상 결과 · 통과 기준</b>을 누르면 펼쳐집니다. 내용은 <code>src/kickboard_sim/config/scenarios_knu/README.md</code> 에서 가져왔습니다 (2026-11-29 기준).</p>
+<p>표의 <b>상황 · 예상 결과 · 통과 기준</b>을 누르면 펼쳐집니다. 내용은 <code>src/kickboard_sim/config/scenarios_knu/README.md</code> 에서 가져왔습니다 (2026-12-08 대조 확인).</p>
 </article>
 
 
