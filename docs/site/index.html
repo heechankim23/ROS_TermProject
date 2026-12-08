@@ -1043,9 +1043,12 @@ KICKBOARD_PROFILE=1 ros2 launch kickboard_sim bringup.launch.py scenario:=k08 ma
 <tbody>
 <tr><td><a href="https://raw.githack.com/heechankim23/ROS_TermProject/main/docs/knu_results/campus_map_viewer.html">캠퍼스 지도</a></td><td>2D · 3D 지도, 일반 주차구역 31곳 · 충전 주차구역 5곳</td><td>현재 코드</td></tr>
 <tr><td><a href="https://raw.githack.com/heechankim23/ROS_TermProject/main/docs/knu_results/scenario_catalog.html">시나리오 목록</a></td><td>33개 시나리오의 상황 · 임무 · 예상 결과</td><td>현재 코드</td></tr>
+<tr><td><a href="https://raw.githack.com/heechankim23/ROS_TermProject/main/docs/knu_results/ops_replay.html">운영 리플레이</a></td><td>k00 ~ k10 의 로봇 이동 · 이유 · 목적지 · 정렬 결과 (4 MB)</td><td>현재 코드 · 2026-12-08 kinematic</td></tr>
+<tr><td><a href="https://github.com/heechankim23/ROS_TermProject/blob/main/docs/knu_results/scenario_results.txt">시나리오 검증 결과</a></td><td>k00 ~ k10 통과 8 · 부분 3, 부분인 원인</td><td>현재 코드 · 2026-12-08 kinematic</td></tr>
 </tbody>
 </table>
-<div class="adm warn"><b class="t">리플레이는 직접 만들어 보세요</b><p>저장소의 <code>docs/knu_results/ops_replay.html</code> 과 <code>scenario_results.txt</code> 는 구역 배치 · 로봇 모델 · 주행 방식이 바뀌기 전(2026-11-23) 코드의 기록이라 여기에 싣지 않았습니다. 지금 코드의 리플레이는 <code>run_all_knu.sh</code> 를 돌리면 <code>results/ops_replay.html</code> 로 만들어집니다.</p></div>
+<div class="adm warn"><b class="t">올려 둔 리플레이는 일부 기록입니다</b><p>2026-12-08 에 지금 코드(커밋 c2760d8)를 Gazebo 없는 모드(<code>--kinematic -j 2</code>)로 돌린 기록이라 k00 ~ k10 만 들어 있습니다. k10 은 도중에 멈춘 기록이고, Gazebo 실행과 k11 ~ k32 는 없습니다. 나머지는 <code>run_all_knu.sh</code> 를 돌리면 <code>results/ops_replay.html</code> 로 직접 만들 수 있습니다.</p></div>
+<figure><img src="img/replay_example.jpg" alt="운영 리플레이 화면 — k00 캠퍼스 운영 전경" loading="lazy"><figcaption>운영 리플레이 (2026-12-08 kinematic, k00 의 60분 지점). 왼쪽 지도에 일반 주차구역 31곳 · 충전 주차구역 5곳과 로봇 경로, 오른쪽에 적재 2칸 상태 · 정리 결과 · 이벤트 흐름.</figcaption></figure>
 </article>
 
 <!-- ===================================================== How-to -->
@@ -1782,31 +1785,34 @@ builtin_interfaces/Time stamp</code></pre>
 
 <article class="page" data-id="ref-status" data-group="레퍼런스" data-title="검증 현황">
 <h1>검증 현황</h1>
-<p class="lead">지금 코드(구역 31 + 5곳, SCOOTOVER v19 적재 2칸, 자동차식 주행)로 무엇을 언제 확인했는지 정리했습니다. 2026-12-08 기준입니다. 이보다 앞선 코드의 실행 기록은 넣지 않았습니다.</p>
+<p class="lead">지금 코드(구역 31 + 5곳, SCOOTOVER v19 적재 2칸, 자동차식 주행)로 무엇을 언제 확인했는지 정리했습니다. 2026-12-08 기준입니다(시나리오별 "지금 코드" 칸의 kinematic 은 12-08, Gazebo 는 11-27 실행). 이보다 앞선 코드의 실행 기록은 넣지 않았습니다.</p>
 <table>
 <thead><tr><th>날짜</th><th>확인한 것</th><th>결과</th><th>남은 것</th></tr></thead>
 <tbody>
 <tr><td>2026-11-27</td><td>지금의 자동차식 주행으로 Gazebo 실행: k04 · k06 · k07 · k08 · k19</td><td><b>5개 통과</b>. 서서 도는 명령 0건, 후진 도킹 첫 시도에 2 cm 안</td><td>k19 에서 수거·도킹 제한 시간 초과 경고가 각 1건 (원인 미확인)</td></tr>
 <tr><td>2026-12-08</td><td>단위 테스트 (rclpy 없는 환경)</td><td><b>84 통과 · 6 건너뜀</b></td><td>ROS 가 필요한 테스트 6개는 건너뜀</td></tr>
+<tr><td>2026-12-08</td><td>단위 테스트 (ROS 2 Humble 환경, <code>pytest src/kickboard_robot/test/</code>)</td><td><b>117 통과</b></td><td>—</td></tr>
+<tr><td>2026-12-08</td><td>kinematic 실행 (<code>--kinematic -j 2</code>, 커밋 c2760d8): k00 ~ k10. 전체로 시작했으나 k10 도중 중단</td><td><b>통과 8 · 부분 3</b> (k00 · k01 · k10)</td><td>k00 은 60분 제한에 걸린 시간 초과(로봇 이상 없음), k01 은 #3 경로 못 찾음, k10 은 충전소 출구 막힘으로 출발 못 함. k11 ~ k32 기록 없음</td></tr>
+<tr><td>2026-12-08</td><td>Gazebo 실행</td><td>이번에는 돌리지 않음</td><td>지금 코드의 Gazebo 기록은 11-27 의 5개뿐</td></tr>
 </tbody>
 </table>
-<div class="adm warn"><b class="t">아직 확인하지 않은 것</b><p>지금 코드로 나머지 28개 시나리오, 캠퍼스 전체 world(<code>--full</code>), <code>precise</code> 도킹 정확도, Nav2 모드, 확장 프로필은 돌린 기록이 없습니다. 실제 센서·하드웨어로도 시험하지 않았습니다.</p></div>
+<div class="adm warn"><b class="t">아직 확인하지 않은 것</b><p>지금 코드로 k11 ~ k32 의 kinematic 실행(k19 는 11-27 Gazebo 기록만 있음), k04 · k06 · k07 · k08 · k19 밖의 Gazebo 실행, 캠퍼스 전체 world(<code>--full</code>), <code>precise</code> 도킹 정확도, Nav2 모드, 확장 프로필은 돌린 기록이 없습니다. 실제 센서·하드웨어로도 시험하지 않았습니다.</p></div>
 
 <h2 id="by-scenario">시나리오별</h2>
 <table>
 <thead><tr><th>시나리오</th><th>지금 코드</th></tr></thead>
 <tbody>
-<tr><td><code>k00</code> 캠퍼스 운영 전경 (킥보드 56대)</td><td>미확인</td></tr>
-<tr><td><code>k01</code> 도서관 앞에 무질서하게 놓인 킥보드</td><td>미확인</td></tr>
-<tr><td><code>k02</code> 건물 출입구 앞 불법 주차</td><td>미확인</td></tr>
-<tr><td><code>k03</code> 통행 방해 신고 접수</td><td>미확인</td></tr>
-<tr><td><code>k04</code> 넘어진 킥보드</td><td>Gazebo 통과 (11-27)</td></tr>
-<tr><td><code>k05</code> 이미 바르게 정렬된 킥보드는 건드리지 않음</td><td>미확인</td></tr>
-<tr><td><code>k06</code> 배터리 부족 킥보드를 충전 주차구역으로</td><td>Gazebo 통과 (11-27)</td></tr>
-<tr><td><code>k07</code> 고장 킥보드 분류</td><td>Gazebo 통과 (11-27)</td></tr>
-<tr><td><code>k08</code> 한 장소에 상태가 다른 킥보드 7대</td><td>Gazebo 통과 (11-27)</td></tr>
-<tr><td><code>k09</code> 넘어졌고 배터리도 부족</td><td>미확인</td></tr>
-<tr><td><code>k10</code> 고장 났고 배터리도 부족</td><td>미확인</td></tr>
+<tr><td><code>k00</code> 캠퍼스 운영 전경 (킥보드 56대)</td><td>kinematic 부분 48/56 (60분 시간 초과)</td></tr>
+<tr><td><code>k01</code> 도서관 앞에 무질서하게 놓인 킥보드</td><td>kinematic 부분 2/3 (#3 경로 못 찾음)</td></tr>
+<tr><td><code>k02</code> 건물 출입구 앞 불법 주차</td><td>kinematic 통과</td></tr>
+<tr><td><code>k03</code> 통행 방해 신고 접수</td><td>kinematic 통과</td></tr>
+<tr><td><code>k04</code> 넘어진 킥보드</td><td>kinematic 통과 · Gazebo 통과 (11-27)</td></tr>
+<tr><td><code>k05</code> 이미 바르게 정렬된 킥보드는 건드리지 않음</td><td>kinematic 통과</td></tr>
+<tr><td><code>k06</code> 배터리 부족 킥보드를 충전 주차구역으로</td><td>kinematic 통과 · Gazebo 통과 (11-27)</td></tr>
+<tr><td><code>k07</code> 고장 킥보드 분류</td><td>kinematic 통과 · Gazebo 통과 (11-27)</td></tr>
+<tr><td><code>k08</code> 한 장소에 상태가 다른 킥보드 7대</td><td>kinematic 통과 · Gazebo 통과 (11-27)</td></tr>
+<tr><td><code>k09</code> 넘어졌고 배터리도 부족</td><td>kinematic 통과</td></tr>
+<tr><td><code>k10</code> 고장 났고 배터리도 부족</td><td>kinematic 부분 0/1 (충전소 출구 막힘, 중단)</td></tr>
 <tr><td><code>k11</code> 방치 신고 → 확인해 보니 고장</td><td>미확인</td></tr>
 <tr><td><code>k12</code> 오신고 (이미 바르게 주차됨)</td><td>미확인</td></tr>
 <tr><td><code>k13</code> 충전 주차구역 수용량 초과 (최대 5대)</td><td>미확인</td></tr>
@@ -1836,7 +1842,7 @@ builtin_interfaces/Time stamp</code></pre>
 <pre><code>./run_all_knu.sh --gui --rtf 4 --limit 5400        <span class="c"># 전부 (Gazebo, 오래 걸림)</span>
 ./run_all_knu.sh --kinematic -j 2                  <span class="c"># 전부 (Gazebo 없이)</span>
 cat "$(ls -td results/knu_*/ | head -1)summary.txt"</code></pre>
-<p>결과를 얻으면 이 페이지의 표를 갱신합니다. 11-27 기록의 원본은 <code>docs/PLAN_CARLIKE_DRIVING.md</code> 에 있습니다.</p>
+<p>12-08 kinematic 기록의 판정과 원인은 <code>docs/knu_results/scenario_results.txt</code> 에 있습니다. 결과를 얻으면 이 페이지의 표를 갱신합니다. 11-27 기록의 원본은 <code>docs/PLAN_CARLIKE_DRIVING.md</code> 에 있습니다.</p>
 
 <h2 id="limits">알려진 한계</h2>
 <ul>
