@@ -14,7 +14,7 @@ GPS(노이즈 σ) · 기울기 · 배터리를 /scooter_states 로 내보내고,
 
 캠퍼스 맵 (맵 설정에 슬롯이 있을 때, config/scenarios_knu/ 시나리오):
   '주차구역 안' = 거치대 슬롯에 바르게 서 있음 (슬롯 중심 0.4 m, 방향 30° 안). 슬롯 밖이지만 거치대 6 m 안 = 정렬 불량.
-  요청 사유: 넘어짐 > 고장(고장 분류 칸에 있으면 없음) > 구역 밖 / 정렬 불량 > 배터리 부족(충전 스탠드에 꽂혀 있으면 없음)
+  요청 사유: 해당 사유 중 가중치가 가장 큰 것 (구역 밖 > 넘어짐 > 고장 > 정렬 불량 > 배터리 부족). 고장 분류 칸·충전 스탠드 예외는 같음
   킥보드 필드: fault(고장 코드) · silent(스스로 요청 안 함, 신고로만) · charging · false_report · slot
   충전 스탠드에 꽂힌 킥보드는 charge_rate_pct_per_s 로 충전된다 (고장 스탠드 제외).
   report(id, reason, gps_error_m)   사용자 신고 -> 신고 위치(실제 + 오차)로 요청 (OBSTRUCTION / REPORTED)
@@ -43,7 +43,7 @@ from .common import EventLog, PoseTracker, now_sec
 from .geo import GeoConverter
 from .gz_utils import DECK_COLORS, STEM_NORMAL, GzWorld, scooter_colors, scooter_state
 from .motion import quat_from_yaw
-from .queue_logic import BROKEN, FALLEN, LOW_BATTERY, MISALIGNED, OBSTRUCTION, OUT_OF_ZONE, REPORTED
+from .queue_logic import BROKEN, FALLEN, LOW_BATTERY, MISALIGNED, OBSTRUCTION, OUT_OF_ZONE, REPORTED, top_reason
 
 REPORT_REASONS = {'obstruction': OBSTRUCTION, 'reported': REPORTED, 'fallen': FALLEN, 'broken': BROKEN,
                   'illegal': OUT_OF_ZONE}
@@ -420,19 +420,20 @@ class ScooterFleetSim(Node):
         msg.stamp = self.get_clock().now().to_msg()
         self.state_pub.publish(msg)
 
-        # 요청 조건 (가장 심각한 사유 하나): 넘어짐 > [고장] > 주차구역 밖 / [정렬 불량] > 배터리 부족
-        reason = 0
+        # 요청 조건: 해당되는 사유를 모두 모아 가중치(queue_logic.REASON_WEIGHT)가 가장 큰 하나
+        # (구역 밖 3.0 > 넘어짐 2.5 > 고장 2.0 > 정렬 불량 1.5 > 배터리 1.0)
         role = s.slot['role'] if s.slot is not None else None
+        cands = []
         if s.tilt > self.tilt_th:
-            reason = FALLEN
-        elif fault and role != 'broken':
-            reason = BROKEN
-        elif fault:
-            reason = 0                          # 고장 분류 칸에 반대 방향으로 세워짐 -> 분류 끝
-        elif not in_zone:
-            reason = MISALIGNED if area else OUT_OF_ZONE
-        elif s.battery < self.batt_th and role != 'charge':
-            reason = LOW_BATTERY
+            cands.append(FALLEN)
+        if fault and role != 'broken':
+            cands.append(BROKEN)
+        if not (fault and role == 'broken'):    # 고장 분류 칸에 반대 방향으로 세워짐 -> 분류 끝
+            if not in_zone:
+                cands.append(MISALIGNED if area else OUT_OF_ZONE)
+            elif not fault and s.battery < self.batt_th and role != 'charge':
+                cands.append(LOW_BATTERY)
+        reason = top_reason(cands)
         if s.silent:
             reason = 0                          # 통신·판정이 안 되는 킥보드: 사용자 신고로만 요청이 들어온다
         # 같은 사유라도 요청 뒤에 멀리 옮겨졌으면(누가 끌고 감) 새 위치로 다시 요청 -> 대기열에서 병합·위치 갱신

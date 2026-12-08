@@ -11,13 +11,13 @@ expected:   # 킥보드별 예상 처리. order = 예상 처리 순서(우선순
   - {id: 1, order: null, dest: none, zone: null, reasons: [], hint: "충전 중 (스탠드 점유)"}
   - {id: 2, order: null, dest: none, zone: null, reasons: [], hint: "바르게 정렬됨 → 요청 없음"}
   - {id: 3, order: 2, dest: general, zone: P08, reasons: ["넘어짐", "불법 주차"], hint: "P08 110 정보화본부 인근 (60 m)"}
-  - {id: 4, order: 6, dest: cancelled, zone: null, reasons: ["불법 주차"], hint: "펌웨어 보고(대여 중·슬롯 주차)로 대기열에서 제거, 그 킥보드로 가지 않음"}
-  - {id: 5, order: 5, dest: charging, zone: C5, reasons: ["불법 주차", "배터리 부족"], hint: "C5 인문대 쪽 (75 m)"}
-  - {id: 6, order: 4, dest: broken, zone: P18, reasons: ["고장", "불법 주차"], hint: "P18 305 복지관 인근 (71 m)"}
+  - {id: 4, order: 4, dest: cancelled, zone: null, reasons: ["불법 주차"], hint: "펌웨어 보고(대여 중·슬롯 주차)로 대기열에서 제거, 그 킥보드로 가지 않음"}
+  - {id: 5, order: 3, dest: charging, zone: C5, reasons: ["불법 주차", "배터리 부족"], hint: "C5 인문대 쪽 (75 m)"}
+  - {id: 6, order: 5, dest: broken, zone: P18, reasons: ["고장", "불법 주차"], hint: "P18 305 복지관 인근 (71 m)"}
   - {id: 7, order: 1, dest: general, zone: P25, reasons: ["통행 방해 신고", "불법 주차"], hint: "P25 412 미래창직관 인근 (93 m)"}
-  - {id: 8, order: 7, dest: charging, zone: C7, reasons: ["불법 주차", "배터리 부족"], hint: "C7 테니스장 쪽 (162 m)"}
-  - {id: 9, order: 8, dest: general, zone: P17, reasons: ["불법 주차"], hint: "P17 304 제4합동강의동 인근 (18 m)"}
-  - {id: 10, order: 3, dest: charging, zone: C8, reasons: ["넘어짐", "불법 주차", "배터리 부족"], hint: "C8 대운동장 쪽 (70 m)"}
+  - {id: 8, order: 6, dest: charging, zone: C7, reasons: ["불법 주차", "배터리 부족"], hint: "C7 테니스장 쪽 (162 m)"}
+  - {id: 9, order: 7, dest: general, zone: P17, reasons: ["불법 주차"], hint: "P17 304 제4합동강의동 인근 (18 m)"}
+  - {id: 10, order: 8, dest: charging, zone: C8, reasons: ["넘어짐", "불법 주차", "배터리 부족"], hint: "C8 대운동장 쪽 (70 m)"}
 pass_criteria:
   - "고장 분류 칸 (반대 방향): #6 → 고장 분류 칸에 반대 방향으로 섬"
   - "충전 주차구역: #5,8,10 → 충전 스탠드에 꽂힘 (빈 스탠드, 방향 ±15°)"

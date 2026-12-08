@@ -6,13 +6,13 @@ category: "A 상태별 기본"
 map: knu_campus_flat
 based_on: [s3_full_load, s9_drop_sites]
 situation: "점심 직후 복지관(305) 주변에 7대가 있다: 정렬 완료 2, 넘어짐 1, 배터리 부족 1, 고장 1, 출입구 앞 불법 주차 1, 구역 안 비뚤게 1."
-mission: "정렬 완료 2대는 그대로 두고, 나머지 5대를 우선순위(넘어짐 > 고장 > 불법 주차 > 정렬 불량 > 배터리)대로 수거해 각 목적지로 보낸다."
+mission: "정렬 완료 2대는 그대로 두고, 나머지 5대를 우선순위(구역 밖 > 넘어짐 > 고장 > 정렬 불량 > 배터리, 구역 밖에서 넘어지거나 고장 나면 구역 밖으로 침)대로 수거해 각 목적지로 보낸다."
 expected:   # 킥보드별 예상 처리. order = 예상 처리 순서(우선순위), zone = 남은 칸을 따져 배정한 구역 (정책: 고장 > 배터리 부족 > 일반)
   - {id: 1, order: null, dest: none, zone: null, reasons: [], hint: "바르게 정렬됨 → 요청 없음"}
   - {id: 2, order: null, dest: none, zone: null, reasons: [], hint: "바르게 정렬됨 → 요청 없음"}
   - {id: 3, order: 1, dest: general, zone: P18, reasons: ["넘어짐", "불법 주차"], hint: "P18 305 복지관 인근 (68 m)"}
-  - {id: 4, order: 3, dest: charging, zone: C2, reasons: ["불법 주차", "배터리 부족"], hint: "C2 편의점 인근 (복지관) (53 m)"}
-  - {id: 5, order: 2, dest: broken, zone: P18, reasons: ["고장", "불법 주차"], hint: "P18 305 복지관 인근 (54 m)"}
+  - {id: 4, order: 2, dest: charging, zone: C2, reasons: ["불법 주차", "배터리 부족"], hint: "C2 편의점 인근 (복지관) (53 m)"}
+  - {id: 5, order: 3, dest: broken, zone: P18, reasons: ["고장", "불법 주차"], hint: "P18 305 복지관 인근 (54 m)"}
   - {id: 6, order: 4, dest: general, zone: P18, reasons: ["불법 주차"], hint: "P18 305 복지관 인근 (92 m)"}
   - {id: 7, order: 5, dest: general, zone: P18, reasons: ["정렬 불량"], hint: "P18 305 복지관 인근 (6 m)"}
 pass_criteria:

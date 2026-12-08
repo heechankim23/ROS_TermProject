@@ -28,7 +28,7 @@ STEM_BROKEN, STEM_CHARGING = '0.85 0.15 0.15', '0.1 0.75 0.65'    # 빨강: 고�
 
 def scooter_state(tilt_deg, in_zone, battery_pct, tilt_th=45.0, batt_th=20.0, fault='', misaligned=False,
                   charging=False):
-    """요청 사유와 같은 우선순위: 넘어짐 > 고장 > 구역 밖 > 정렬 불량 > 배터리 부족 > 정상.
+    """화면 표시용 상태 (요청 사유 가중치와는 별개): 넘어짐 > 고장 > 구역 밖 > 정렬 불량 > 배터리 부족 > 정상.
     fault·misaligned·charging 은 캠퍼스 맵에서만 쓴다 (기본값이면 기존 맵과 같다)"""
     if tilt_deg > tilt_th:
         return 'FALLEN'
