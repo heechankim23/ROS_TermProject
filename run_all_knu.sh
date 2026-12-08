@@ -5,7 +5,7 @@
 #   ./run_all_knu.sh --gui --rtf 4 k08 k13   고른 것만
 #   ./run_all_knu.sh --rtf 4                 화면 없이 (Gazebo 서버만)
 #   ./run_all_knu.sh --gui --full            캠퍼스 전체 world 로 (느림)
-#   ./run_all_knu.sh --speed 3.0             로봇 최고 속도도 올리기 (기본 1.5 m/s)
+#   ./run_all_knu.sh --speed 3.0             로봇 최고 속도도 올리기 (기본 1.2 m/s = 맵 v_max)
 #   ./run_all_knu.sh --kinematic -j 4        Gazebo 없이 로직만, 4개 동시에 (가장 빠름)
 #
 # 결과: results/knu_<날짜_시각>/summary.txt (통과/부분), results/ops_replay.html (리플레이)

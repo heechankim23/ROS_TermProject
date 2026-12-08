@@ -60,7 +60,7 @@ class NavBridge(Node):
         self.declare_parameter('blocked_timeout_sec', 8.0)
         self.declare_parameter('backoff_m', 0.6)               # 앞이 막혔을 때 뒤로 물러나는 최대 거리 (0 = 안 함)
         self.declare_parameter('map_yaml', '')                # 빈 공간 판정용 지도 (없으면 판정 생략)
-        self.declare_parameter('goal_clearance', 1.1)        # 목표 지점에서 장애물(정적 + 라이다)까지: 회전 반경 0.98 + 격자 오차
+        self.declare_parameter('goal_clearance', 1.2)        # 목표 지점에서 장애물(정적 + 라이다)까지: 회전 반경 1.11 + 격자(0.1 m) 오차
         self.declare_parameter('inscribed_radius', 0.58)      # 로봇 반폭 0.525 + 여유: 장애물이 이보다 가까운 칸은 통과 불가
         self.declare_parameter('inflation_radius', 1.2)       # 로봇을 덮는 원(반 대각선 1.11) + 격자 오차: 되도록 피함
         self.declare_parameter('replan_sec', 1.0)

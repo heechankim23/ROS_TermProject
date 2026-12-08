@@ -1,7 +1,7 @@
 # 확장 시나리오 프로필 — 기존 9개 + 신규 10개
 
 > **현재 코드 기준 (2026-11-25 이후)**: 원본 `config/scenarios/`(s1~s19)는 삭제됐다. 이 폴더의 신규 s10~s19 와 `extended.launch.py` 는 남아 있다.
-> `manifest.json` 의 `legacy`(s1~s9)는 `extended.launch.py` 가 `bringup.launch.py` 로 넘기는데, `bringup.launch.py` 는 이제 `config/scenarios_knu/` 에서만 시나리오를 찾으므로 **s1~s9 는 실행되지 않는다**.
+> `manifest.json` 의 `legacy`(s1~s9)는 기록으로만 남아 있다. `extended.launch.py` 에 s1~s9 를 주면 **오류로 멈춘다** (12-08 변경). s10~s19 만 실행된다.
 > 아래 본문은 프로필을 만들 당시(11-16) 기준이다.
 
 원본 `config/scenarios/`의 s1~s19와 기존 제어 노드는 변경하지 않았다. 새 프로필은 원본 s1~s9와 이 폴더의 새 s10~s19를 묶은 **19개 실행 목록**이다. 기존 실행은 `bringup.launch.py`, 새 실행은 `extended.launch.py`를 사용한다.
@@ -27,8 +27,7 @@ Nav2가 없다면 우분투에 `ros-humble-navigation2`, `ros-humble-nav2-bringu
 ros2 launch kickboard_sim extended.launch.py scenario:=s12_clustered_blockage sim:=gazebo nav:=nav2 map:=campus_extended
 # 물리 없이 빠른 상태 머신 확인
 ros2 launch kickboard_sim extended.launch.py scenario:=s15_overload_weight sim:=kinematic nav:=simple arm:=false
-# 기존 s1은 원본 launch로 위임하도록 되어 있지만, 원본 s1~s9 가 삭제되어 지금은 실행되지 않는다
-# ros2 launch kickboard_sim extended.launch.py scenario:=s1_single sim:=gazebo nav:=simple
+# 원본 s1~s9 는 삭제되어 실행할 수 없다 (scenario:=s1_single 등을 주면 오류로 멈춤)
 ```
 
 ## 신규 10개 개별 실행

@@ -63,7 +63,7 @@ class MissionManager(Node):
     def __init__(self):
         super().__init__('mission_manager')
         # 판단에 쓰는 값 (MissionParams 와 이름이 같아야 한다. /set_config 가 capacity·return_battery_pct 를 바꾼다)
-        self.declare_parameter('capacity', 3)
+        self.declare_parameter('capacity', 2)   # 적재 레인 2개 (SCOOTOVER v19)
         self.declare_parameter('return_battery_pct', 20.0)
         self.declare_parameter('charge_target_pct', 80.0)
         self.declare_parameter('admin_alerts', True)        # F14 (P1)

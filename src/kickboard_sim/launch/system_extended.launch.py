@@ -1,6 +1,6 @@
-"""직접 구현한 9개 노드 + 시뮬레이션 보조 노드를 띄운다.
+"""확장 시나리오용 노드를 띄운다 (extended.launch.py 가 include 한다. 단독 실행용이 아님).
 
-  scenario:=s1_single     config/scenarios/<이름>.yaml (또는 절대 경로)
+  scenario:=<경로>        시나리오 YAML 절대 경로 (extended.launch.py 가 scenarios_extended/<이름>.yaml 을 넘김)
   sim:=gz|kinematic       use_sim_time / Gazebo 모델 조작 여부 결정
   nav:=simple|nav2        nav_bridge 백엔드
   perception:=sim|apriltag  sim: 시뮬 검출기, apriltag: apriltag_ros + 어댑터
@@ -81,7 +81,7 @@ def _setup(context):
 
 def generate_launch_description():
     return LaunchDescription([
-        DeclareLaunchArgument('scenario', default_value='s1_single'),
+        DeclareLaunchArgument('scenario', description='시나리오 YAML 절대 경로 (extended.launch.py 가 넘김)'),
         DeclareLaunchArgument('map', default_value='', description='맵 이름. 비우면 시나리오 YAML 의 map 키'),
         DeclareLaunchArgument('sim', default_value='gz', choices=['gz', 'kinematic']),
         DeclareLaunchArgument('nav', default_value='simple', choices=['simple', 'nav2']),

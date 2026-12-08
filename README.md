@@ -23,7 +23,6 @@ PRD「공유 킥보드 자율 수거·충전 로봇 (ROS 2)」를 코드로 옮�
 ROS_TermProject/
 ├── README.md, KNU_COMMANDS.md, GAZEBO_COMMANDS.md, CONTRIBUTING.md, UPLOAD_LIST.md
 ├── run_all_knu.sh                 # 경북대 시나리오 전체(또는 고른 것) 실행 → 통과 요약 + 리플레이
-├── run_gazebo.sh, run_all_gazebo.sh   # (예전 s1~s19 용. 지금은 동작 안 함 — 아래 주의)
 ├── docs/                          # 계획·기록 문서, 결과물(knu_results/), 문서 사이트(site/)
 ├── tools/                         # 벤치마크·검증 스크립트 (bench_logic.py 등)
 ├── patches_for_team/              # 11월 중순 담당자별 패치·변경 내역 (기록)
@@ -366,7 +365,7 @@ ros2 run kickboard_robot analyze bags/k08
 `queue_manager` 시작 로그의 `t_max` 가 점수식의 기아 방지 상한이다: t_max = (w_r × (최대 사유 가중치 4.0 − 최소 1.0) + w_d × d_max) / w_t.
 경북대 맵(100 / 0.5 / 1, d_max 1200 m) → 3000 s. `robot_params.yaml` 기본값(10 / 1 / 5, d_max 12.8 m) → 94 s.
 
-단위 테스트 (일부 테스트는 rclpy 가 있어야 돈다):
+단위 테스트 (rclpy 가 필요한 테스트는 ROS 2 환경이 아니면 건너뛴다 — `skipped`):
 
 ```bash
 cd src/kickboard_robot && python3 -m pytest -q test/
@@ -459,8 +458,8 @@ PRD 8장의 역할을 다음처럼 조정했다.
 - 물리 스텝·RTF 를 올리면(`rtf:=4` 이상) PC 에 따라 로봇이 경로를 벗어나거나 멈칫거릴 수 있다. 그때는 `rtf` 를 낮춘다.
 - Gazebo 에서만 드러나는 남은 문제와 수정 기록은 [docs/FIX_LIST.md](docs/FIX_LIST.md).
 
-**코드에 남은 이전 시나리오 흔적 (동작 안 함)**: `config/scenarios/`(s1~s19)는 2026-11-25 삭제됐지만 다음은 아직 그 폴더를 찾는다 —
-`run_gazebo.sh`, `run_all_gazebo.sh`, `tools/run_scenarios.py`, `scripts/check_env.py` 의 `--all`·시나리오 이름 인자, `extended.launch.py` 의 s1~s9 위임.
+**이전 시나리오 정리 (12-08)**: `config/scenarios/`(s1~s19, 11-25 삭제)를 찾던 `run_gazebo.sh`, `run_all_gazebo.sh`, `tools/run_scenarios.py`, `tools/scenario_checks.py` 는 지웠다.
+`scripts/check_env.py` 는 `config/scenarios_knu` 에서 시나리오를 찾는다. `extended.launch.py` 에 s1~s9 를 주면 오류로 멈춘다 (s10~s19 만 실행).
 경북대 시나리오는 `run_all_knu.sh`(= `scripts/run_knu_scenarios.py`) 를 쓴다.
 
 ## 11. 앞으로의 작업 규칙 (2026-11-17)
@@ -491,7 +490,7 @@ CI(`.github/workflows/ci.yml`)는 2026-11-25 부터 자동 실행을 껐다. 필
 | D | 실패 경로(확인 실패, 하역 실패, 도킹 3회 실패, 주차 자리 부족) 검증, `/battery_low`·`/admin_alerts` 처리 결정, `capacity` 기본값 정리, F16·F17 |
 | E | 인터페이스 리뷰 후 11주차 동결(이후 변경 창구), 매주 회귀 실행과 담당자 통보, `analyze` 로 지표 측정해 검증표 갱신, 발표 데모 시나리오 선정·rosbag, 추가 개발 기술 조사(실제 카메라 인식, Nav2 등)와 채택·보류 결정, 주간 회의·발표(12월 초) 역산 일정 관리, PRD를 실제 구현에 맞게 유지 |
 
-(현재 코드 기준 참고: 킥보드 배터리 기준은 20%로 확정, `capacity` 는 코드 기본값 3 · `robot_params.yaml` 2 · 경북대 시나리오 2. 시나리오 장애물은 `/sim/obstacles` 로 `sim_lidar` 에 반영됨.)
+(현재 코드 기준 참고: 킥보드 배터리 기준은 20%로 확정, `capacity` 는 코드 기본값 · `robot_params.yaml` · 경북대 시나리오 모두 2. 시나리오 장애물은 `/sim/obstacles` 로 `sim_lidar` 에 반영됨.)
 
 ## 부록 B. 검증 결과 (2026-11-10, 실내 맵 s1~s8)
 
@@ -609,7 +608,7 @@ t_max 가 보장하는 것은 "1번보다 t_max 이상 늦게 들어온 요청�
 
 이전 시나리오 삭제 (11-25): 경북대 시나리오(`config/scenarios_knu/` k00~k32)만 쓴다.
 `config/scenarios/`(s1~s19), `archive/scenarios_indoor·campus·road_old` 삭제, 기본 시나리오 `k08`, CI 시나리오 테스트는 KNU k03·k04·k07.
-확장 프로필(`extended.launch.py`, `scenarios_extended/`)은 그대로 두었지만 s1~s9 는 이제 없어서 돌지 않음 → 유지·삭제 결정 필요
+확장 프로필(`extended.launch.py`, `scenarios_extended/`)은 그대로 두었지만 s1~s9 는 이제 없어서 돌지 않음 (12-08: s1~s9 를 주면 오류로 멈추게 바꿈, s10~s19 는 유지)
 
 도킹 간단 모드 (11-25):
 - `dock_controller` 에 `dock_mode` 추가 (`robot_params.yaml`). **기본 `snap`**: 충전소 앞까지 주행 → 도킹 자리로 들어간 뒤
