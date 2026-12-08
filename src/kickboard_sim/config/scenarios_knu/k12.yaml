@@ -14,7 +14,7 @@ pass_criteria:
   - "충돌 0회, 계단·건물·운동장 진입 0회"
   - "모든 요청이 완료·취소·실패 중 하나로 닫힘"
 robot: {initial_battery_pct: 100, capacity: 2}
-scooters:          # id = AprilTag id. place: entrance|walkway|lawn|roadside|stairs|slot|zone_loose
+scooters:          # id = 킥보드 태그 id (시뮬 검출). place: entrance|walkway|lawn|roadside|stairs|slot|zone_loose
   - {id: 1, x: 94.268, y: 218.316, yaw_deg: -91.1, battery_pct: 45, slot: C4-03, silent: true, false_report: true, place: slot, where: "C4 글로벌플라자 광장 03번 칸"}
 events:
   - {t: 15, id: 1, type: "report", reason: "reported", gps_error_m: 3.0, note: "방치된 것 같아요"}

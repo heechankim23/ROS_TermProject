@@ -248,7 +248,7 @@ details.sc th,details.sc td{padding:4px 7px;min-width:3.5em}
 <div class="cards">
   <div class="card"><b>요청 접수와 우선순위</b><span>킥보드 상태 보고와 사용자 신고를 받아, 급한 일부터 순서를 정합니다.</span></div>
   <div class="card"><b>자동차식 주행</b><span>제자리 회전 없이 자동차처럼 움직이며, 보행로를 우선해 다닙니다.</span></div>
-  <div class="card"><b>현장 확인</b><span>도착하면 카메라로 킥보드가 실제로 있는지, 정확히 어디 있는지 확인합니다.</span></div>
+  <div class="card"><b>현장 확인</b><span>도착하면 태그 검출로 킥보드가 실제로 있는지, 정확히 어디 있는지 확인합니다. 이 프로젝트의 검출은 카메라 영상이 아니라 시뮬레이터 정답 위치로 계산합니다.</span></div>
   <div class="card"><b>적재와 정리</b><span>뒤 경사로와 로봇팔로 한 번에 2대까지 싣고(넘어졌으면 세워서), 상태에 맞는 구역에 바르게 세웁니다.</span></div>
   <div class="card"><b>스스로 충전</b><span>배터리가 20% 이하가 되면 로봇 충전소로 돌아가 80% 까지 충전한 뒤 남은 일을 이어 갑니다.</span></div>
 </div>
@@ -420,10 +420,10 @@ xdg-open results/ops_replay.html</code></pre>
 <tr><td><code>nav_bridge</code></td><td><b>운전기사.</b> 목적지를 받으면 길을 짜고, 장애물을 피해 바퀴를 움직입니다.</td><td>GoToPose ↔ 자체 주행(Hybrid A* + Reeds-Shepp, 노면 비용) 또는 Nav2</td></tr>
 <tr><td><code>dock_controller</code></td><td><b>주차 담당.</b> 로봇 충전소에 로봇을 정확히 넣습니다.</td><td>DockToCharger: 로봇 충전소 접근 → 도킹</td></tr>
 <tr><td><code>sim_lidar</code> <span class="tag sim">시뮬</span></td><td><b>가짜 라이다.</b> 지도와 킥보드 위치를 알고서, 라이다가 봤을 법한 거리 값을 만들어 줍니다.</td><td>지도 + 킥보드 정답 위치로 360빔 <code>/scan</code> 생성</td></tr>
-<tr><td><code>apriltag_adapter</code></td><td><b>통역사.</b> 진짜 카메라로 태그를 읽을 때, 그 결과를 이 시스템이 알아듣는 형식으로 바꿉니다.</td><td><code>perception:=apriltag</code> 일 때 검출 결과를 <code>/tag_detections</code> 로 변환</td></tr>
+<tr><td><code>apriltag_adapter</code></td><td><b>통역사 (실행·검증 안 함).</b> 실제 카메라로 태그를 읽게 되면, 그 결과를 이 시스템이 알아듣는 형식으로 바꿉니다. 향후 확장용으로 코드만 있습니다.</td><td><code>perception:=apriltag</code> 일 때 검출 결과를 <code>/tag_detections</code> 로 변환</td></tr>
 <tr><td><code>sim_localizer</code> <span class="tag sim">시뮬</span></td><td><b>가짜 위치 추정.</b> 시뮬레이터가 아는 정답 위치로 "로봇이 지금 어디 있는지"를 바로잡습니다.</td><td>정답 위치로 map → odom 보정</td></tr>
 <tr><td><code>scooter_fleet_sim</code> <span class="tag sim">시뮬</span></td><td><b>킥보드 연기자.</b> 킥보드들의 상태 보고와 넘어짐·대여·신고 같은 상황을 대신 만들어 냅니다.</td><td>시나리오 재생, 킥보드 상태·GPS 노이즈, 이벤트</td></tr>
-<tr><td><code>sim_tag_detector</code> <span class="tag sim">시뮬</span></td><td><b>가짜 카메라 눈.</b> 로봇 시야에 들어올 만한 태그만 골라 "봤다"고 알려 줍니다.</td><td>카메라 FOV 62.2° · 3 m 안의 AprilTag 검출 흉내</td></tr>
+<tr><td><code>sim_tag_detector</code> <span class="tag sim">시뮬</span></td><td><b>태그 검출 계산기.</b> 카메라 영상 없이, 로봇 위치와 킥보드 정답 위치로 "앞에 카메라가 있다면 보였을" 태그만 골라 알려 줍니다.</td><td>시야 62.2° · 3 m 안의 태그를 계산하고 잡음(σ 2 cm · 2°)을 더함</td></tr>
 <tr><td><code>arm_loader</code> <span class="tag sim">시뮬</span></td><td><b>로봇팔 연기자.</b> 킥보드를 싣고 내리는 팔·램프 동작을 화면에서 재생합니다.</td><td>로봇팔 적재·하역 애니메이션 (Load/UnloadScooter): 뒤 램프 적재·하차, 앞 램프 거치대 하차</td></tr>
 <tr><td><code>status_panel</code> <span class="tag sim">시뮬</span></td><td><b>화면 속 현황판.</b> Gazebo 창에서 로봇과 킥보드 상태를 한눈에 보여 줍니다.</td><td>Gazebo "Kickboard status" 패널</td></tr>
 <tr><td><code>ops_monitor</code></td><td><b>기록 담당 해설자.</b> 로봇이 지금 무엇을 왜 하는지 정리해 알리고, 실행 기록을 남깁니다.</td><td>운영 상황 문장 <code>/ops_status</code>, 실행 기록 JSONL, 마커</td></tr>
@@ -452,7 +452,7 @@ xdg-open results/ops_replay.html</code></pre>
 <tbody>
 <tr><td>요청 접수·검증, 우선순위 대기열</td><td>킥보드 상태 보고와 넘어짐·대여·신고 같은 상황 (<code>scooter_fleet_sim</code>)</td></tr>
 <tr><td>대상 선택, 목적지·칸 배정, 충전 복귀 판단</td><td>라이다 거리값 (<code>sim_lidar</code>), 로봇 위치 추정 (<code>sim_localizer</code>)</td></tr>
-<tr><td>경로 계획과 주행 제어 (최소 회전 반경 1.8 m 자동차식)</td><td>카메라 태그 검출 (<code>sim_tag_detector</code>, 실제 카메라용 <code>apriltag_adapter</code> 있음)</td></tr>
+<tr><td>경로 계획과 주행 제어 (최소 회전 반경 1.8 m 자동차식)</td><td>태그 검출 (<code>sim_tag_detector</code>: 정답 위치 + 시야 계산, 카메라 영상은 쓰지 않음)</td></tr>
 <tr><td>현장 확인과 GPS 오차 보정, 도킹 제어</td><td>로봇팔·램프 적재 동작 (<code>arm_loader</code>), 로봇 배터리 값 (<code>battery_manager</code>)</td></tr>
 </tbody>
 </table>
@@ -481,7 +481,7 @@ xdg-open results/ops_replay.html</code></pre>
 <div class="part"><img src="img/hw/part_gripper.jpg" alt="집게 손" loading="lazy"><div class="body"><b>집게 손</b><p>ㄱ자 손가락 2개가 스템을 앞뒤에서 감싸 잡습니다.</p><p class="node"><span>ROS 2</span><code>arm_loader</code> <span class="tag sim">시뮬</span> — <code>/arm_loader/load</code> · <code>/arm_loader/unload</code></p></div></div>
 <div class="part"><img src="img/hw/part_stem_clamp.jpg" alt="스템 집게 (위·아래 2쌍)" loading="lazy"><div class="body"><b>스템 집게 (위·아래 2쌍)</b><p>실린 킥보드의 스템을 옆에서 물어 주행 중에 세워 둡니다. 하차 때는 V자로 열고 패널 안으로 8.5 cm 들어갑니다.</p><p class="node"><span>ROS 2</span><span class="none">전용 노드 없음</span> — 적재·하역 전체를 <code>arm_loader</code> 액션 하나로 흉내</p></div></div>
 <div class="part"><img src="img/hw/part_lidar.jpg" alt="라이다와 마스트" loading="lazy"><div class="body"><b>라이다와 마스트</b><p>오른쪽 앞 모서리 높이 약 1.08 m에서 주변 장애물을 봅니다.</p><p class="node"><span>ROS 2</span><code>sim_lidar</code> <span class="tag sim">시뮬</span> 가 <code>/scan</code> 발행 → <code>nav_bridge</code>. 시뮬 라이다는 차체에 가리지 않아 뒤도 봅니다. 후방 센서 추가(v20)는 계획만 있고 아직 반영하지 않았습니다.</p></div></div>
-<div class="part"><img src="img/hw/part_cam_front.jpg" alt="전방 카메라" loading="lazy"><div class="body"><b>전방 카메라</b><p>AprilTag 로 킥보드 실물·위치를 확인하고 도킹을 정렬합니다.</p><p class="node"><span>ROS 2</span><code>sim_tag_detector</code> 또는 <code>apriltag_adapter</code> → <code>/tag_detections</code> → <code>collector</code> · <code>dock_controller</code></p></div></div>
+<div class="part"><img src="img/hw/part_cam_front.jpg" alt="전방 카메라" loading="lazy"><div class="body"><b>전방 카메라</b><p>설계상 AprilTag 로 킥보드 실물·위치를 확인하고 도킹을 정렬하는 카메라입니다. 시뮬레이션에서는 영상을 쓰지 않고, <code>sim_tag_detector</code> 가 이 카메라의 시야로 검출을 계산합니다.</p><p class="node"><span>ROS 2</span><code>sim_tag_detector</code> → <code>/tag_detections</code> → <code>collector</code> · <code>dock_controller</code></p></div></div>
 </div>
 
 <h2 id="hw-scooter">킥보드 (G30)</h2>
@@ -512,7 +512,7 @@ xdg-open results/ops_replay.html</code></pre>
 <div class="parts">
 <div class="part"><img src="img/hw/st_ramp.jpg" alt="진입 경사" loading="lazy"><div class="body"><b>진입 경사</b><p>안쪽 바닥(0.10 m)까지 오르는 0.45 m 체커판 경사입니다.</p><p class="node"><span>ROS 2</span><code>dock_controller</code> — <code>/dock_to_charger</code> 로 진입</p></div></div>
 <div class="part"><img src="img/hw/st_charger.jpg" alt="충전기와 접점판" loading="lazy"><div class="body"><b>충전기와 접점판</b><p>뒷벽에서 로봇 앞면이 닿아 충전합니다. 접점 높이 0.30~0.36 m. 로봇 쪽 접점은 아직 모델에 없습니다.</p><p class="node"><span>ROS 2</span><code>mission_manager</code> 의 <code>CHARGING</code> 상태, <code>battery_manager</code> 가 <code>/battery_pct</code> 발행</p></div></div>
-<div class="part"><img src="img/hw/st_marker.jpg" alt="AR 마커판" loading="lazy"><div class="body"><b>AR 마커판</b><p>뒷벽의 마커 4개로 도킹 자세를 맞춥니다.</p><p class="node"><span>ROS 2</span><code>sim_tag_detector</code> → <code>/tag_detections</code> → <code>dock_controller</code> (<code>precise</code> 모드)</p></div></div>
+<div class="part"><img src="img/hw/st_marker.jpg" alt="AR 마커판" loading="lazy"><div class="body"><b>AR 마커판</b><p>설계상 뒷벽의 마커 4개로 도킹 자세를 맞춥니다. 시뮬레이션에서는 맵 설정의 충전소 태그 위치 하나로 검출을 계산합니다.</p><p class="node"><span>ROS 2</span><code>sim_tag_detector</code> → <code>/tag_detections</code> → <code>dock_controller</code> (<code>precise</code> 모드)</p></div></div>
 </div>
 
 <div class="adm"><b class="t">모델은 생성물입니다</b><p>로봇 · 로봇 충전소 · 거치대 모델은 Blender 내보내기 → <code>build_blender_models.py</code> 로 만듭니다. <code>model.sdf</code> 를 손으로 고치지 말고 생성기를 고치세요.</p></div>
@@ -771,17 +771,18 @@ xdg-open results/ops_replay.html</code></pre>
 
 <article class="page" data-id="perception" data-group="개념" data-title="인식과 도킹">
 <h1>인식과 도킹</h1>
-<p class="lead">킥보드 확인과 도킹은 AprilTag 검출 결과(<code>/tag_detections</code>)를 씁니다.</p>
+<p class="lead">킥보드 확인과 도킹은 태그 검출 결과(<code>/tag_detections</code>)를 씁니다. 이 프로젝트에서 검출은 카메라 영상이 아니라 시뮬레이터의 정답 위치로 계산한 값입니다(<code>perception:=sim</code>, 2026-11-12 팀 결정).</p>
 
 <h2 id="tags">AprilTag 검출</h2>
 <table>
 <thead><tr><th>모드</th><th>동작</th></tr></thead>
 <tbody>
 <tr><td><code>perception:=sim</code> <span class="tag p1">기본·발표</span></td><td><code>sim_tag_detector</code> 가 정답 위치 + 카메라 FOV 62.2° · 최대 3 m · 노이즈로 검출을 흉내. 카메라 렌더링 생략</td></tr>
-<tr><td><code>perception:=apriltag</code></td><td>실제 카메라 영상 + <code>apriltag_ros</code> → <code>apriltag_adapter</code>. 향후 확장용</td></tr>
+<tr><td><code>perception:=apriltag</code></td><td>실제 카메라 영상 + <code>apriltag_ros</code> → <code>apriltag_adapter</code>. 향후 확장용. 이 프로젝트에서 실행하거나 검증하지 않았습니다 (모델에 태그 무늬가 없고, 개발 VM 에 <code>apriltag_ros</code> 가 설치되어 있지 않음)</td></tr>
 </tbody>
 </table>
 <p>킥보드 방향은 면마다 다른 태그 ID(<code>base + 150 × face</code>)로 알아냅니다. 어느 면이 보였는지로 킥보드가 어느 쪽을 보고 있는지 알 수 있어서, 후진 적재 자리를 정할 수 있습니다. 지표 수치는 "시뮬레이션 검출 기준"으로 표기합니다.</p>
+<div class="adm"><b class="t">시뮬레이션이 대신하는 것</b><p><code>sim_tag_detector</code> 는 카메라 영상을 처리하지 않습니다. 시뮬레이터가 아는 킥보드 정답 위치로 "카메라가 있다면 보였을" 태그를 고르고 잡음(σ 2 cm · 2°)을 더합니다. 그래서 "태그 확인 뒤 위치 오차"는 실제 인식 성능이 아니라 넣은 잡음의 크기이고, 이 정도 검출이 주어졌을 때 확인 · 위치 보정 · 도킹 로직이 제대로 도는지를 보여 줍니다. 가림(occlusion)도 고려하지 않습니다.</p></div>
 
 <h2 id="docking">도킹 모드</h2>
 <table>
@@ -844,7 +845,7 @@ xdg-open results/ops_replay.html</code></pre>
 <tr><td>사유 · 대기 시간 · 거리를 한 점수로</td><td>사유 순서만 보면 먼 급한 요청 때문에 가까운 요청이 계속 밀리고, 거리만 보면 먼 요청이 영영 선택되지 않습니다. 대기 시간이 점수를 계속 올리게 해(aging) 오래 기다린 요청도 결국 선택되게 했습니다.</td><td><a href="#/queue">대기열과 우선순위</a></td></tr>
 <tr><td>거리는 직선이 아닌 주행 경로 길이</td><td>건물 하나를 사이에 둔 "가까운" 요청이 실제로는 멀기 때문입니다.</td><td><a href="#/queue">대기열과 우선순위</a></td></tr>
 <tr><td>고장 킥보드는 충전 칸에 보내지 않음</td><td>수리가 먼저라 충전 칸만 차지합니다. 반대 방향으로 세워 관리자가 한눈에 구분하게 합니다.</td><td><a href="#/destinations">킥보드 목적지 분류 정책</a></td></tr>
-<tr><td>GPS 위치로 간 뒤 카메라(AprilTag)로 다시 확인</td><td>킥보드·신고 위치는 GPS 라 수 m 틀릴 수 있습니다. 적재는 뒤 램프로 하므로 킥보드의 방향까지 알아야 하고, 면마다 다른 태그 ID 로 방향을 알아냅니다.</td><td><a href="#/perception">인식과 도킹</a></td></tr>
+<tr><td>GPS 위치로 간 뒤 태그 검출로 다시 확인 (시뮬레이션 검출)</td><td>킥보드·신고 위치는 GPS 라 수 m 틀릴 수 있습니다. 적재는 뒤 램프로 하므로 킥보드의 방향까지 알아야 하고, 면마다 다른 태그 ID 로 방향을 알아냅니다.</td><td><a href="#/perception">인식과 도킹</a></td></tr>
 <tr><td>Nav2 대신 자체 계획기 (Hybrid A* + Reeds-Shepp)</td><td>제자리 회전 없이 후진을 포함한 경로, 노면 비용(인도 우선), 수거 접근 자리 찾기가 필요했습니다. 2026-11-27 비교에서 OMPL 은 Python 바인딩이 없고, Nav2 Smac 은 노면 비용·수거 접근을 다시 붙여야 하고, TEB · Move Base Flex 는 이 VM 에서 바이너리를 찾지 못해 자체 코드를 골랐습니다. Nav2 는 <code>nav:=nav2</code> 선택지로 남아 있습니다.</td><td><a href="#/navigation">주행과 경로 계획</a> · <code>docs/PLAN_CARLIKE_DRIVING.md</code></td></tr>
 <tr><td>제자리 회전 금지 (자동차식)</td><td>로봇 차체가 뒷바퀴 축을 중심으로 도는 차량형입니다. 제자리 회전을 허용하면 실제 차체로 따라갈 수 없는 경로가 나옵니다.</td><td><a href="#/navigation">주행과 경로 계획</a></td></tr>
 <tr><td>차도는 금지가 아닌 "비싼 길"</td><td>차도에 넘어진 킥보드도 치워야 하고, 금지하면 갈 길이 아예 없어지는 곳이 생깁니다.</td><td><a href="#/navigation">주행과 경로 계획</a></td></tr>
@@ -1023,7 +1024,7 @@ xdg-open results/ops_replay.html</code></pre>
 <pre><code>ros2 bag record -o bags/k08 /mission_events /robot_status /queue_status</code></pre></li>
 <li><b>분석</b>
 <pre><code>ros2 run kickboard_robot analyze bags/k08</code></pre>
-수거 성공률, 최대/평균 대기 시간, 도킹 위치·방향 오차, GPS 오차 vs 카메라 보정 후 오차가 나옵니다.</li>
+수거 성공률, 최대/평균 대기 시간, 도킹 위치·방향 오차, GPS 오차 vs 태그 보정 후 오차(시뮬레이션 검출 기준)가 나옵니다.</li>
 </ol>
 <div class="adm warn"><b class="t">측정할 때는 하나만</b><p>VM 부하가 크면 rosbag 기록이 늦게 시작돼 앞부분 이벤트가 빠질 수 있습니다.</p></div>
 
@@ -1092,7 +1093,7 @@ colcon build --packages-select kickboard_sim && source install/setup.bash</code>
   - <span class="s">"일반 주차구역 슬롯: #1,2 → 슬롯 중심 ±0.3 m, 방향 ±15°"</span>
   - <span class="s">"충돌 0회, 계단·건물·운동장 진입 0회"</span>
 <span class="k">robot</span>: {initial_battery_pct: 100, capacity: 2}
-<span class="k">scooters</span>:      <span class="c"># id = AprilTag id</span>
+<span class="k">scooters</span>:      <span class="c"># id = 킥보드 태그 id (시뮬 검출)</span>
   - {id: 1, x: 43.11, y: 72.93, yaw_deg: -21.2, tilt_deg: 90, battery_pct: 70, place: walkway, where: <span class="s">"인문대 앞 보행로"</span>}
   - {id: 2, x: -262.25, y: -251.36, yaw_deg: 97.0, battery_pct: 55, place: roadside, where: <span class="s">"대운동장 옆 도로가"</span>}
 <span class="k">events</span>:
@@ -1322,6 +1323,7 @@ ros2 launch kickboard_sim bringup.launch.py scenario:=&lt;시나리오&gt; map:=
 <p>시뮬 전용 화면(<code>status_panel</code>)은 빼고, <code>ops_monitor</code> 는 남겨도 됩니다. 다만 <code>ops_monitor</code> 는 킥보드의 실제 위치를 <code>/sim/scooter_truth</code> 에서 받으므로, 이것이 없으면 수거 대상 위치는 대기열의 GPS 변환 위치로 나오고 상태별 집계(<code>summary.counts</code>)에서는 바닥의 킥보드가 빠집니다.</p>
 
 <h2 id="apriltag">실제 카메라로 태그 읽기</h2>
+<p>아래는 저장소에 코드만 있고 이 프로젝트에서 실행하거나 검증하지 않았습니다. 이 문서의 설명과 수치는 모두 <code>perception:=sim</code> 기준입니다.</p>
 <ol class="steps">
 <li>킥보드 면마다, 로봇 충전소 뒷벽에 tag36h11 태그를 붙입니다 (시뮬 모델에는 실제 태그 무늬가 없습니다).</li>
 <li><code>apriltag_adapter</code> 의 <code>normal_axis_sign</code> 을 실제 태그 프레임 방향에 맞춥니다 (+1: 태그 z 축이 바깥쪽). 아직 확인하지 않은 값입니다.</li>
@@ -1433,7 +1435,7 @@ python3 tools/bench_logic.py                      <span class="c"># 가공부를
 <tr><td><code>map</code></td><td>(시나리오)</td><td><code>local</code> · 맵 이름</td><td>시뮬레이션을 돌릴 맵.<br><code>local</code>: 시나리오 주변만 잘라 만든 가벼운 맵<br><code>knu_campus_flat</code>: 경북대학교 전체 맵<br>비우면 시나리오 YAML 의 <code>map</code> 키 (그것도 없으면 <code>kickboard_world</code>)</td></tr>
 <tr><td><code>sim</code></td><td><code>gz</code></td><td><code>gz</code> · <code>kinematic</code></td><td>시뮬레이터 종류.<br><code>gz</code>: Gazebo 로 눈으로 확인<br><code>kinematic</code>: Gazebo 없이 로그로 확인</td></tr>
 <tr><td><code>nav</code></td><td><code>simple</code></td><td><code>simple</code> · <code>nav2</code></td><td>직접 구현 주행 / Nav2 (설치 필요)</td></tr>
-<tr><td><code>perception</code></td><td><code>sim</code></td><td><code>sim</code> · <code>apriltag</code></td><td>검출 흉내 / 실제 카메라</td></tr>
+<tr><td><code>perception</code></td><td><code>sim</code></td><td><code>sim</code> · <code>apriltag</code></td><td>정답 위치로 검출 계산 / 실제 카메라 (향후 확장, 실행·검증 안 함)</td></tr>
 <tr><td><code>gui</code></td><td><code>true</code></td><td>bool</td><td>Gazebo GUI</td></tr>
 <tr><td><code>rviz</code></td><td><code>false</code></td><td>bool</td><td>RViz</td></tr>
 <tr><td><code>sensors</code></td><td><code>true</code></td><td>bool</td><td><code>false</code>: 라이다·카메라 렌더링 끔</td></tr>
