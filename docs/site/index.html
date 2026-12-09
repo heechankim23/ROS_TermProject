@@ -413,24 +413,24 @@ xdg-open results/ops_replay.html</code></pre>
 
 <h2 id="nodes">노드 목록</h2>
 <table>
-<thead><tr><th>노드</th><th>쉽게 말하면</th><th>기능</th></tr></thead>
+<thead><tr><th>노드</th><th>쉽게 말하면</th><th>기능</th><th>레퍼런스</th></tr></thead>
 <tbody>
-<tr><td><code>request_gateway</code></td><td><b>접수 창구.</b> 들어온 수거 요청이 말이 되는지 확인하고, 위경도를 지도 좌표로 바꿔 대기열에 넘깁니다.</td><td>요청 검증, 위경도 → map 좌표, 순번 응답</td></tr>
-<tr><td><code>queue_manager</code></td><td><b>번호표 담당.</b> 기다리는 킥보드 목록을 관리하며 다음에 누구를 처리할지 점수로 정합니다.</td><td>대기열 · 점수식(거리 = 주행 경로 길이) · 병합 · 취소 · 자동 취소 · SetConfig · RViz 마커</td></tr>
-<tr><td><code>mission_manager</code></td><td><b>현장 반장.</b> 지금 수거할지, 내려놓을지, 충전하러 갈지 결정하고 다른 노드에 일을 시킵니다.</td><td>상태 머신, 대상 선택, 하역지 결정, <code>/robot_status</code>, <code>/admin_alerts</code>. 캠퍼스 맵에서는 <code>mission_manager_campus</code> 판이 같은 이름으로 뜸</td></tr>
-<tr><td><code>collector</code></td><td><b>수거 담당.</b> 킥보드까지 가서 맞는지 확인하고, 뒤를 맞춰 대고 싣는 과정을 맡습니다.</td><td>CollectScooter: 이동 → 확인(3점 회전 탐색) → 후진 도킹 → 적재</td></tr>
-<tr><td><code>battery_manager</code></td><td><b>배터리 계기판.</b> 움직인 거리와 시간만큼 로봇 배터리를 깎고, 충전 중이면 올립니다. 진짜 배터리는 없습니다.</td><td>가상 배터리 (거리 × k1 + 시간 × k2)</td></tr>
-<tr><td><code>nav_bridge</code></td><td><b>운전기사.</b> 목적지를 받으면 길을 짜고, 장애물을 피해 바퀴를 움직입니다.</td><td>GoToPose ↔ 자체 주행(Hybrid A* + Reeds-Shepp, 노면 비용) 또는 Nav2</td></tr>
-<tr><td><code>dock_controller</code></td><td><b>주차 담당.</b> 로봇 충전소에 로봇을 정확히 넣습니다.</td><td>DockToCharger: 로봇 충전소 접근 → 도킹</td></tr>
-<tr><td><code>sim_lidar</code> <span class="tag sim">시뮬</span></td><td><b>가짜 라이다.</b> 지도와 킥보드 위치를 알고서, 라이다가 봤을 법한 거리 값을 만들어 줍니다.</td><td>지도 + 킥보드 정답 위치로 360빔 <code>/scan</code> 생성</td></tr>
-<tr><td><code>apriltag_adapter</code></td><td><b>통역사 (실행·검증 안 함).</b> 실제 카메라로 태그를 읽게 되면, 그 결과를 이 시스템이 알아듣는 형식으로 바꿉니다. 향후 확장용으로 코드만 있습니다.</td><td><code>perception:=apriltag</code> 일 때 검출 결과를 <code>/tag_detections</code> 로 변환</td></tr>
-<tr><td><code>sim_localizer</code> <span class="tag sim">시뮬</span></td><td><b>가짜 위치 추정.</b> 시뮬레이터가 아는 정답 위치로 "로봇이 지금 어디 있는지"를 바로잡습니다.</td><td>정답 위치로 map → odom 보정</td></tr>
-<tr><td><code>scooter_fleet_sim</code> <span class="tag sim">시뮬</span></td><td><b>킥보드 연기자.</b> 킥보드들의 상태 보고와 넘어짐·대여·신고 같은 상황을 대신 만들어 냅니다.</td><td>시나리오 재생, 킥보드 상태·GPS 노이즈, 이벤트</td></tr>
-<tr><td><code>sim_tag_detector</code> <span class="tag sim">시뮬</span></td><td><b>태그 검출 계산기.</b> 카메라 영상 없이, 로봇 위치와 킥보드 정답 위치로 "앞에 카메라가 있다면 보였을" 태그만 골라 알려 줍니다.</td><td>시야 62.2° · 3 m 안의 태그를 계산하고 잡음(σ 2 cm · 2°)을 더함</td></tr>
-<tr><td><code>arm_loader</code> <span class="tag sim">시뮬</span></td><td><b>로봇팔 연기자.</b> 킥보드를 싣고 내리는 팔·램프 동작을 화면에서 재생합니다.</td><td>로봇팔 적재·하역 애니메이션 (Load/UnloadScooter): 뒤 램프 적재·하차, 앞 램프 거치대 하차</td></tr>
-<tr><td><code>status_panel</code> <span class="tag sim">시뮬</span></td><td><b>화면 속 현황판.</b> Gazebo 창에서 로봇과 킥보드 상태를 한눈에 보여 줍니다.</td><td>Gazebo "Kickboard status" 패널</td></tr>
-<tr><td><code>ops_monitor</code></td><td><b>기록 담당 해설자.</b> 로봇이 지금 무엇을 왜 하는지 정리해 알리고, 실행 기록을 남깁니다.</td><td>운영 상황 문장 <code>/ops_status</code>, 실행 기록 JSONL, 마커</td></tr>
-<tr><td><code>fake_base</code> <span class="tag sim">시뮬</span></td><td><b>가짜 바퀴.</b> Gazebo 없이도 속도 명령대로 로봇이 움직인 것처럼 위치를 계산합니다.</td><td>Gazebo 없는 kinematic 베이스 (<code>sim:=kinematic</code>)</td></tr>
+<tr><td><code>request_gateway</code></td><td><b>접수 창구.</b> 들어온 수거 요청이 말이 되는지 확인하고, 위경도를 지도 좌표로 바꿔 대기열에 넘깁니다.</td><td>요청 검증, 위경도 → map 좌표, 순번 응답</td><td><a href="#/ref-services/request_collection">서비스</a><br><a href="#/ref-params/others">파라미터</a></td></tr>
+<tr><td><code>queue_manager</code></td><td><b>번호표 담당.</b> 기다리는 킥보드 목록을 관리하며 다음에 누구를 처리할지 점수로 정합니다.</td><td>대기열 · 점수식(거리 = 주행 경로 길이) · 병합 · 취소 · 자동 취소 · SetConfig · RViz 마커</td><td><a href="#/ref-services/get_queue">서비스</a><br><a href="#/ref-params/queue">파라미터</a></td></tr>
+<tr><td><code>mission_manager</code></td><td><b>현장 반장.</b> 지금 수거할지, 내려놓을지, 충전하러 갈지 결정하고 다른 노드에 일을 시킵니다.</td><td>상태 머신, 대상 선택, 하역지 결정, <code>/robot_status</code>, <code>/admin_alerts</code>. 캠퍼스 맵에서는 <code>mission_manager_campus</code> 판이 같은 이름으로 뜸</td><td><a href="#/ref-actions/collect">액션</a><br><a href="#/ref-params/mission">파라미터</a><br><a href="#/ref-alerts">관리자 알림</a></td></tr>
+<tr><td><code>collector</code></td><td><b>수거 담당.</b> 킥보드까지 가서 맞는지 확인하고, 뒤를 맞춰 대고 싣는 과정을 맡습니다.</td><td>CollectScooter: 이동 → 확인(3점 회전 탐색) → 후진 도킹 → 적재</td><td><a href="#/ref-actions/collect">액션</a><br><a href="#/ref-params/collector">파라미터</a></td></tr>
+<tr><td><code>battery_manager</code></td><td><b>배터리 계기판.</b> 움직인 거리와 시간만큼 로봇 배터리를 깎고, 충전 중이면 올립니다. 진짜 배터리는 없습니다.</td><td>가상 배터리 (거리 × k1 + 시간 × k2)</td><td><a href="#/ref-topics">토픽</a><br><a href="#/ref-params/others">파라미터</a></td></tr>
+<tr><td><code>nav_bridge</code></td><td><b>운전기사.</b> 목적지를 받으면 길을 짜고, 장애물을 피해 바퀴를 움직입니다.</td><td>GoToPose ↔ 자체 주행(Hybrid A* + Reeds-Shepp, 노면 비용) 또는 Nav2</td><td><a href="#/ref-actions/goto">액션</a><br><a href="#/ref-params/nav">파라미터</a></td></tr>
+<tr><td><code>dock_controller</code></td><td><b>주차 담당.</b> 로봇 충전소에 로봇을 정확히 넣습니다.</td><td>DockToCharger: 로봇 충전소 접근 → 도킹</td><td><a href="#/ref-actions/dock">액션</a><br><a href="#/ref-params/others">파라미터</a></td></tr>
+<tr><td><code>sim_lidar</code> <span class="tag sim">시뮬</span></td><td><b>가짜 라이다.</b> 지도와 킥보드 위치를 알고서, 라이다가 봤을 법한 거리 값을 만들어 줍니다.</td><td>지도 + 킥보드 정답 위치로 360빔 <code>/scan</code> 생성</td><td><a href="#/ref-topics">토픽</a></td></tr>
+<tr><td><code>apriltag_adapter</code></td><td><b>통역사 (실행·검증 안 함).</b> 실제 카메라로 태그를 읽게 되면, 그 결과를 이 시스템이 알아듣는 형식으로 바꿉니다. 향후 확장용으로 코드만 있습니다.</td><td><code>perception:=apriltag</code> 일 때 검출 결과를 <code>/tag_detections</code> 로 변환</td><td>—</td></tr>
+<tr><td><code>sim_localizer</code> <span class="tag sim">시뮬</span></td><td><b>가짜 위치 추정.</b> 시뮬레이터가 아는 정답 위치로 "로봇이 지금 어디 있는지"를 바로잡습니다.</td><td>정답 위치로 map → odom 보정</td><td>—</td></tr>
+<tr><td><code>scooter_fleet_sim</code> <span class="tag sim">시뮬</span></td><td><b>킥보드 연기자.</b> 킥보드들의 상태 보고와 넘어짐·대여·신고 같은 상황을 대신 만들어 냅니다.</td><td>시나리오 재생, 킥보드 상태·GPS 노이즈, 이벤트</td><td><a href="#/ref-topics">토픽</a><br><a href="#/ref-params/others">파라미터</a></td></tr>
+<tr><td><code>sim_tag_detector</code> <span class="tag sim">시뮬</span></td><td><b>태그 검출 계산기.</b> 카메라 영상 없이, 로봇 위치와 킥보드 정답 위치로 "앞에 카메라가 있다면 보였을" 태그만 골라 알려 줍니다.</td><td>시야 62.2° · 3 m 안의 태그를 계산하고 잡음(σ 2 cm · 2°)을 더함</td><td><a href="#/ref-topics">토픽</a><br><a href="#/ref-params/others">파라미터</a></td></tr>
+<tr><td><code>arm_loader</code> <span class="tag sim">시뮬</span></td><td><b>로봇팔 연기자.</b> 킥보드를 싣고 내리는 팔·램프 동작을 화면에서 재생합니다.</td><td>로봇팔 적재·하역 애니메이션 (Load/UnloadScooter): 뒤 램프 적재·하차, 앞 램프 거치대 하차</td><td><a href="#/ref-actions/arm">액션</a><br><a href="#/ref-params/others">파라미터</a></td></tr>
+<tr><td><code>status_panel</code> <span class="tag sim">시뮬</span></td><td><b>화면 속 현황판.</b> Gazebo 창에서 로봇과 킥보드 상태를 한눈에 보여 줍니다.</td><td>Gazebo "Kickboard status" 패널</td><td>—</td></tr>
+<tr><td><code>ops_monitor</code></td><td><b>기록 담당 해설자.</b> 로봇이 지금 무엇을 왜 하는지 정리해 알리고, 실행 기록을 남깁니다.</td><td>운영 상황 문장 <code>/ops_status</code>, 실행 기록 JSONL, 마커</td><td><a href="#/ref-topics/ops-status">토픽</a></td></tr>
+<tr><td><code>fake_base</code> <span class="tag sim">시뮬</span></td><td><b>가짜 바퀴.</b> Gazebo 없이도 속도 명령대로 로봇이 움직인 것처럼 위치를 계산합니다.</td><td>Gazebo 없는 kinematic 베이스 (<code>sim:=kinematic</code>)</td><td><a href="#/ref-topics">토픽</a></td></tr>
 </tbody>
 </table>
 
