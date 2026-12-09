@@ -1810,6 +1810,7 @@ sudo apt install ros-humble-apriltag-ros                         <span class="c"
 <table>
 <thead><tr><th>날짜</th><th>확인한 것</th><th>결과</th><th>남은 것</th></tr></thead>
 <tbody>
+<tr><td>2026-11-23</td><td>전체 33개 시나리오 (k00 ~ k32). 11-26 구역 배치와 11-27 자동차식 주행을 넣기 전 코드</td><td><b>33개 모두 통과</b></td><td>지금 코드로는 다시 돌리지 않음. k00 · k01 · k10 은 지금 코드에서 부분 판정</td></tr>
 <tr><td>2026-11-27</td><td>지금의 자동차식 주행으로 Gazebo 실행: k04 · k06 · k07 · k08 · k19</td><td><b>5개 통과</b>. 서서 도는 명령 0건, 후진 도킹 첫 시도에 2 cm 안</td><td>k19 에서 수거·도킹 제한 시간 초과 경고가 각 1건 (원인 미확인)</td></tr>
 <tr><td>2026-12-09</td><td>단위 테스트 (rclpy 없는 환경)</td><td><b>86 통과 · 6 건너뜀</b></td><td>ROS 가 필요한 테스트 6개는 건너뜀</td></tr>
 <tr><td>2026-12-09</td><td>단위 테스트 (ROS 2 Humble 환경, <code>pytest src/kickboard_robot/test/</code>)</td><td><b>119 통과</b></td><td>—</td></tr>
@@ -1820,8 +1821,9 @@ sudo apt install ros-humble-apriltag-ros                         <span class="c"
 <div class="adm warn"><b class="t">아직 확인하지 않은 것</b><p>지금 코드로 k11 ~ k32 의 kinematic 실행(k19 는 11-27 Gazebo 기록만 있음), k04 · k06 · k07 · k08 · k19 밖의 Gazebo 실행, 캠퍼스 전체 world(<code>--full</code>), <code>precise</code> 도킹 정확도, Nav2 모드, 확장 프로필은 돌린 기록이 없습니다. 실제 센서·하드웨어로도 시험하지 않았습니다.</p></div>
 
 <h2 id="by-scenario">시나리오별</h2>
+<p>시나리오마다 가장 최신 기록을 적었고, 기록 날짜를 괄호에 밝혔습니다. <b>k00 ~ k10 은 2026-12-09 기준</b>(지금 코드, kinematic)이고, <b>k11 ~ k32 는 2026-11-23 기준</b>입니다. k19 는 11-27 Gazebo 기록이 가장 최신입니다. 11-23 기록은 11-26 구역 배치와 11-27 자동차식 주행을 넣기 전 코드로 돌린 것이라 지금 코드의 결과가 아닙니다. 지금 코드로는 아직 다시 돌리지 않았습니다.</p>
 <table>
-<thead><tr><th>시나리오</th><th>지금 코드</th></tr></thead>
+<thead><tr><th>시나리오</th><th>결과</th></tr></thead>
 <tbody>
 <tr><td><code>k00</code> 캠퍼스 운영 전경 (킥보드 56대)</td><td>kinematic 부분 46/56 (60분 시간 초과)</td></tr>
 <tr><td><code>k01</code> 도서관 앞에 무질서하게 놓인 킥보드</td><td>kinematic 부분 2/3 (#3 경로 못 찾음)</td></tr>
@@ -1834,28 +1836,28 @@ sudo apt install ros-humble-apriltag-ros                         <span class="c"
 <tr><td><code>k08</code> 한 장소에 상태가 다른 킥보드 7대</td><td>kinematic 통과 · Gazebo 통과 (11-27)</td></tr>
 <tr><td><code>k09</code> 넘어졌고 배터리도 부족</td><td>kinematic 통과</td></tr>
 <tr><td><code>k10</code> 고장 났고 배터리도 부족</td><td>kinematic 부분 0/1 (충전소 출구 막힘, 60분 시간 초과)</td></tr>
-<tr><td><code>k11</code> 방치 신고 → 확인해 보니 고장</td><td>미확인</td></tr>
-<tr><td><code>k12</code> 오신고 (이미 바르게 주차됨)</td><td>미확인</td></tr>
-<tr><td><code>k13</code> 충전 주차구역 수용량 초과 (최대 5대)</td><td>미확인</td></tr>
-<tr><td><code>k14</code> 캠퍼스 전체 충전 주차구역 포화</td><td>미확인</td></tr>
-<tr><td><code>k15</code> 로봇 적재량 초과 (한 곳에 7대)</td><td>미확인</td></tr>
-<tr><td><code>k16</code> 요청 폭주 (시험 끝난 날 25건)</td><td>미확인</td></tr>
-<tr><td><code>k17</code> 적재함 안에 목적지가 다른 4대</td><td>미확인</td></tr>
-<tr><td><code>k18</code> 가장 가까운 일반 주차구역이 만석</td><td>미확인</td></tr>
+<tr><td><code>k11</code> 방치 신고 → 확인해 보니 고장</td><td>통과 1/1 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k12</code> 오신고 (이미 바르게 주차됨)</td><td>통과 1/1 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k13</code> 충전 주차구역 수용량 초과 (최대 5대)</td><td>통과 8/8 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k14</code> 캠퍼스 전체 충전 주차구역 포화</td><td>통과 44/44 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k15</code> 로봇 적재량 초과 (한 곳에 7대)</td><td>통과 7/7 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k16</code> 요청 폭주 (시험 끝난 날 25건)</td><td>통과 25/25 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k17</code> 적재함 안에 목적지가 다른 4대</td><td>통과 4/4 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k18</code> 가장 가까운 일반 주차구역이 만석</td><td>통과 10/10 (11-23, 이전 코드)</td></tr>
 <tr><td><code>k19</code> 고장 분류 칸 부족 (고장 5대)</td><td>Gazebo 통과 (11-27) · 제한 시간 경고 2건</td></tr>
-<tr><td><code>k20</code> 가는 도중 누가 빌려 감</td><td>미확인</td></tr>
-<tr><td><code>k21</code> 대기 중 사용자가 직접 정렬</td><td>미확인</td></tr>
-<tr><td><code>k22</code> 꽂으려던 충전 스탠드 고장</td><td>미확인</td></tr>
-<tr><td><code>k23</code> 충전구역 일시 폐쇄 (광장 행사)</td><td>미확인</td></tr>
-<tr><td><code>k24</code> 짐을 실은 채 로봇 배터리 부족</td><td>미확인</td></tr>
-<tr><td><code>k25</code> 언덕길 왕복 (경사 구간)</td><td>미확인</td></tr>
-<tr><td><code>k26</code> 계단 위 킥보드 (로봇 접근 불가)</td><td>미확인</td></tr>
-<tr><td><code>k27</code> GPS 오차가 큰 곳의 신고</td><td>미확인</td></tr>
-<tr><td><code>k28</code> 수업 교대 시간 보행자 혼잡</td><td>미확인</td></tr>
-<tr><td><code>k29</code> 수거 중 로봇팔 고장</td><td>미확인</td></tr>
-<tr><td><code>k30</code> 세워 둔 킥보드가 다시 넘어짐</td><td>미확인</td></tr>
-<tr><td><code>k31</code> 야간 일괄 순회 (배터리 부족 8 + 고장 2)</td><td>미확인</td></tr>
-<tr><td><code>k32</code> 하루 운영 종합 (발표 데모용)</td><td>미확인</td></tr>
+<tr><td><code>k20</code> 가는 도중 누가 빌려 감</td><td>통과 2/2 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k21</code> 대기 중 사용자가 직접 정렬</td><td>통과 2/2 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k22</code> 꽂으려던 충전 스탠드 고장</td><td>통과 2/2 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k23</code> 충전구역 일시 폐쇄 (광장 행사)</td><td>통과 2/2 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k24</code> 짐을 실은 채 로봇 배터리 부족</td><td>통과 4/4 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k25</code> 언덕길 왕복 (경사 구간)</td><td>통과 3/3 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k26</code> 계단 위 킥보드 (로봇 접근 불가)</td><td>통과 2/2 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k27</code> GPS 오차가 큰 곳의 신고</td><td>통과 1/1 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k28</code> 수업 교대 시간 보행자 혼잡</td><td>통과 2/2 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k29</code> 수거 중 로봇팔 고장</td><td>통과 3/3 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k30</code> 세워 둔 킥보드가 다시 넘어짐</td><td>통과 1/1 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k31</code> 야간 일괄 순회 (배터리 부족 8 + 고장 2)</td><td>통과 10/10 (11-23, 이전 코드)</td></tr>
+<tr><td><code>k32</code> 하루 운영 종합 (발표 데모용)</td><td>통과 10/10 (11-23, 이전 코드)</td></tr>
 </tbody>
 </table>
 
